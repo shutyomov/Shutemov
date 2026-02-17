@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(for f in slide{1..34}.xml)",
+      "Bash(do echo \"=== $f ===\")",
+      "Bash(xmllint:*)",
+      "Bash(done)",
+      "Bash(open \"/Users/shutynik/Library/CloudStorage/GoogleDrive-shutyomov@gmail.com/My Drive/Cursor PetStory/01_Growth/Hypotheses/H010_Promo_Landing_Mockup.html\")",
+      "Bash(open:*)",
+      "Bash(claude mcp add:*)",
+      "Bash(unzip:*)",
+      "WebFetch(domain:www.renins.ru)",
+      "WebFetch(domain:petstory.ru)",
+      "WebFetch(domain:gopractice.ru)",
+      "Bash(streamlit run:*)"
+    ]
+  }
+}
