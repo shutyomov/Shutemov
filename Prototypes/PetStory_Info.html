@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetStory — О компании</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            background: white;
+            max-width: 800px;
+            border-radius: 24px;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+            padding: 50px 60px;
+            text-align: center;
+        }
+        
+        .logo {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        
+        h1 {
+            color: white;
+            font-size: 42px;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+        
+        .tagline {
+            color: rgba(255,255,255,0.9);
+            font-size: 16px;
+            margin-top: 10px;
+            font-weight: 400;
+        }
+        
+        .mars-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .content {
+            padding: 50px 60px;
+        }
+        
+        .paragraph {
+            margin-bottom: 30px;
+            line-height: 1.8;
+            color: #333;
+            font-size: 16px;
+        }
+        
+        .paragraph:last-child {
+            margin-bottom: 0;
+        }
+        
+        .highlight {
+            color: #FF6B6B;
+            font-weight: 600;
+        }
+        
+        .services {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 40px;
+            border-top: 2px solid #f0f0f0;
+        }
+        
+        .service {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .service-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .service-name {
+            font-size: 12px;
+            color: #666;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .footer {
+            background: #f8f9fa;
+            padding: 25px 60px;
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🐾</div>
+            <h1>PetStory</h1>
+            <p class="tagline">Забота о питомцах в цифровую эпоху</p>
+            <span class="mars-badge">Часть холдинга MARS</span>
+        </div>
+        
+        <div class="content">
+            <p class="paragraph">
+                <span class="highlight">PetStory</span> — это современная цифровая платформа для владельцев домашних животных, объединяющая все необходимые сервисы для заботы о кошках и собаках в одном приложении. Мы создаём экосистему, где каждый владелец питомца может получить профессиональную помощь, качественные товары и надёжную защиту для своего любимца. Являясь частью глобального холдинга MARS, мы опираемся на многолетнюю экспертизу в области pet care и передовые технологии.
+            </p>
+            
+            <p class="paragraph">
+                Наши ключевые сервисы охватывают весь спектр потребностей владельцев питомцев: <span class="highlight">Vet Online</span> обеспечивает доступ к квалифицированным ветеринарам 24/7, <span class="highlight">Symptom Checker</span> помогает быстро оценить состояние животного по симптомам, <span class="highlight">Delivery</span> доставляет корма и товары прямо к двери, а <span class="highlight">Insurance</span> защищает от непредвиденных ветеринарных расходов. Каждый сервис разработан с фокусом на удобство и скорость — потому что здоровье питомца не может ждать.
+            </p>
+            
+            <p class="paragraph">
+                Миссия PetStory — сделать заботу о домашних животных простой, доступной и качественной для каждой семьи в России. Мы верим, что технологии должны помогать людям больше времени проводить со своими питомцами, а не тратить его на поиск информации и решение бытовых вопросов. Наша команда ежедневно работает над тем, чтобы миллионы кошек и собак жили дольше, здоровее и счастливее.
+            </p>
+            
+            <div class="services">
+                <div class="service">
+                    <div class="service-icon">🩺</div>
+                    <div class="service-name">Vet Online</div>
+                </div>
+                <div class="service">
+                    <div class="service-icon">🔍</div>
+                    <div class="service-name">Symptom Checker</div>
+                </div>
+                <div class="service">
+                    <div class="service-icon">🚚</div>
+                    <div class="service-name">Delivery</div>
+                </div>
+                <div class="service">
+                    <div class="service-icon">🛡️</div>
+                    <div class="service-name">Insurance</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            PetStory © 2026 | MARS, Incorporated
+        </div>
+    </div>
+</body>
+</html>

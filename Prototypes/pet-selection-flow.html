@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PetStory — Выбор питомца</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@400;500;600;700&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
+  :root {
+    --blue: #2B7FE0;
+    --blue-light: #E8F1FC;
+    --blue-dark: #1A5FAA;
+    --orange: #FF6B35;
+    --orange-hover: #E85A28;
+    --green: #34C759;
+    --green-bg: #E8F9ED;
+    --green-dark: #28A745;
+    --purple: #AF52DE;
+    --purple-bg: #F3E8FA;
+    --gray-50: #F9FAFB;
+    --gray-100: #F2F3F5;
+    --gray-200: #E5E7EB;
+    --gray-400: #9CA3AF;
+    --gray-500: #6B7280;
+    --gray-700: #374151;
+    --gray-900: #111827;
+    --white: #FFFFFF;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+    --radius: 16px;
+    --radius-sm: 12px;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #E8ECF0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  .phone-frame {
+    width: 375px;
+    height: 812px;
+    background: var(--white);
+    border-radius: 40px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.05);
+  }
+
+  /* Status Bar */
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 28px 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--gray-900);
+  }
+
+  .status-bar-right {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .signal-icon, .wifi-icon, .battery-icon {
+    display: flex;
+    align-items: center;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    padding: 8px 20px 16px;
+    gap: 12px;
+  }
+
+  .back-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--gray-100);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .back-btn:hover {
+    background: var(--gray-200);
+  }
+
+  .back-btn svg {
+    width: 20px;
+    height: 20px;
+    color: var(--gray-700);
+  }
+
+  .header-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--gray-900);
+    flex: 1;
+    text-align: center;
+    margin-right: 36px;
+  }
+
+  /* Screen Container */
+  .screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--white);
+    transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.4s;
+    z-index: 1;
+  }
+
+  .screen.hidden {
+    transform: translateX(100%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .screen.hidden-left {
+    transform: translateX(-30%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Screen 1: Pet Selection */
+  .content {
+    padding: 0 20px;
+    overflow-y: auto;
+    height: calc(100% - 180px);
+  }
+
+  .screen-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--gray-900);
+    padding: 12px 20px 4px;
+    letter-spacing: -0.3px;
+  }
+
+  .screen-subtitle {
+    font-size: 14px;
+    color: var(--gray-500);
+    padding: 0 20px 20px;
+    font-weight: 500;
+  }
+
+  .pet-card {
+    background: var(--white);
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pet-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    opacity: 0;
+    transition: opacity 0.25s;
+    border-radius: var(--radius);
+  }
+
+  .pet-card:hover {
+    border-color: var(--blue);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+
+  .pet-card:active {
+    transform: scale(0.98);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .pet-card.free:hover {
+    border-color: var(--green-dark);
+  }
+
+  .pet-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    flex-shrink: 0;
+  }
+
+  .pet-avatar.dog {
+    background: linear-gradient(135deg, #FFF3E0, #FFE0B2);
+  }
+
+  .pet-avatar.cat {
+    background: linear-gradient(135deg, #F3E5F5, #E1BEE7);
+  }
+
+  .pet-info {
+    flex: 1;
+  }
+
+  .pet-name {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: 4px;
+  }
+
+  .pet-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .pet-badge.insurance {
+    background: var(--green-bg);
+    color: var(--green-dark);
+  }
+
+  .pet-badge.promo {
+    background: var(--purple-bg);
+    color: var(--purple);
+  }
+
+  .pet-price {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .price-free {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--green-dark);
+  }
+
+  .price-paid {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--gray-900);
+  }
+
+  .price-arrow {
+    color: var(--gray-400);
+    margin-left: 4px;
+  }
+
+  /* Screen 2: Loading / Connecting */
+  .loading-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: calc(100% - 160px);
+    padding: 40px;
+    text-align: center;
+  }
+
+  .loading-pet-icon {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 44px;
+    margin-bottom: 28px;
+    animation: pulse-soft 2s ease-in-out infinite;
+  }
+
+  .loading-pet-icon.dog {
+    background: linear-gradient(135deg, #FFF3E0, #FFE0B2);
+  }
+
+  .loading-pet-icon.cat {
+    background: linear-gradient(135deg, #F3E5F5, #E1BEE7);
+  }
+
+  @keyframes pulse-soft {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(43, 127, 224, 0.2); }
+    50% { transform: scale(1.05); box-shadow: 0 0 0 16px rgba(43, 127, 224, 0); }
+  }
+
+  .loading-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--gray-900);
+    margin-bottom: 8px;
+  }
+
+  .loading-subtitle {
+    font-size: 15px;
+    color: var(--gray-500);
+    font-weight: 500;
+    margin-bottom: 36px;
+    line-height: 1.5;
+  }
+
+  .spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--gray-200);
+    border-top-color: var(--blue);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .loading-steps {
+    margin-top: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 260px;
+  }
+
+  .loading-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--gray-400);
+    font-weight: 600;
+    transition: all 0.4s;
+  }
+
+  .loading-step.active {
+    color: var(--blue);
+  }
+
+  .loading-step.done {
+    color: var(--green-dark);
+  }
+
+  .step-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--gray-200);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.4s;
+    font-size: 12px;
+  }
+
+  .loading-step.active .step-dot {
+    background: var(--blue-light);
+    color: var(--blue);
+    animation: pulse-dot 1.5s ease-in-out infinite;
+  }
+
+  .loading-step.done .step-dot {
+    background: var(--green-bg);
+    color: var(--green-dark);
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(43, 127, 224, 0.3); }
+    50% { box-shadow: 0 0 0 6px rgba(43, 127, 224, 0); }
+  }
+
+  /* Screen 3: Payment */
+  .payment-content {
+    padding: 0 20px;
+    height: calc(100% - 180px);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .payment-pet-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: var(--gray-50);
+    border-radius: var(--radius-sm);
+    margin-bottom: 24px;
+  }
+
+  .payment-pet-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    background: linear-gradient(135deg, #FFF3E0, #FFE0B2);
+  }
+
+  .payment-pet-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--gray-900);
+  }
+
+  .payment-pet-type {
+    font-size: 13px;
+    color: var(--gray-500);
+    font-weight: 500;
+  }
+
+  .payment-section-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+
+  .payment-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    border: 2px solid var(--blue);
+    border-radius: var(--radius-sm);
+    margin-bottom: 12px;
+    background: var(--blue-light);
+  }
+
+  .card-icon {
+    width: 42px;
+    height: 28px;
+    background: linear-gradient(135deg, #4CAF50, #2E7D32);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 10px;
+    font-weight: 800;
+  }
+
+  .card-details {
+    flex: 1;
+  }
+
+  .card-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--gray-900);
+  }
+
+  .card-number {
+    font-size: 13px;
+    color: var(--gray-500);
+    font-weight: 500;
+  }
+
+  .card-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .add-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    border: 2px dashed var(--gray-200);
+    border-radius: var(--radius-sm);
+    margin-bottom: 28px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .add-card:hover {
+    border-color: var(--blue);
+    background: var(--blue-light);
+  }
+
+  .add-card-icon {
+    width: 42px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--blue);
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .add-card-text {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--blue);
+  }
+
+  .payment-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0;
+    border-top: 1px solid var(--gray-200);
+    margin-bottom: 20px;
+  }
+
+  .payment-label {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--gray-700);
+  }
+
+  .payment-amount {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--gray-900);
+  }
+
+  .spacer { flex: 1; }
+
+  .pay-btn {
+    width: 100%;
+    padding: 17px;
+    background: var(--orange);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 17px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.25s;
+    box-shadow: 0 4px 16px rgba(255, 107, 53, 0.3);
+  }
+
+  .pay-btn:hover {
+    background: var(--orange-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
+  }
+
+  .pay-btn:active {
+    transform: scale(0.98);
+  }
+
+  .payment-footer {
+    text-align: center;
+    padding: 12px;
+    font-size: 12px;
+    color: var(--gray-400);
+    font-weight: 500;
+  }
+
+  .payment-footer a {
+    color: var(--blue);
+    text-decoration: none;
+  }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--white);
+    border-top: 1px solid var(--gray-200);
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 0 28px;
+    z-index: 100;
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--gray-400);
+    cursor: pointer;
+    transition: color 0.2s;
+    padding: 4px 8px;
+  }
+
+  .nav-item.active {
+    color: var(--blue);
+  }
+
+  .nav-item svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* Animations */
+  .pet-card {
+    opacity: 0;
+    transform: translateY(16px);
+    animation: card-in 0.5s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  }
+
+  .pet-card:nth-child(1) { animation-delay: 0.1s; }
+  .pet-card:nth-child(2) { animation-delay: 0.2s; }
+  .pet-card:nth-child(3) { animation-delay: 0.3s; }
+
+  @keyframes card-in {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .screen-title {
+    opacity: 0;
+    animation: fade-down 0.4s ease forwards;
+  }
+
+  .screen-subtitle {
+    opacity: 0;
+    animation: fade-down 0.4s ease 0.05s forwards;
+  }
+
+  @keyframes fade-down {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="phone-frame">
+
+  <!-- ===== SCREEN 1: Pet Selection ===== -->
+  <div class="screen" id="screen-select">
+    <div class="status-bar">
+      <span>12:31</span>
+      <div class="status-bar-right">
+        <svg class="signal-icon" width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="7" rx="1"/><rect x="9" y="2" width="3" height="10" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1" opacity="0.3"/></svg>
+        <svg class="wifi-icon" width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 10.5a1.5 1.5 0 110 3 1.5 1.5 0 010-3zM3.5 7.5a6.3 6.3 0 019 0l-1.2 1.2a4.5 4.5 0 00-6.6 0L3.5 7.5zM1 5a9.7 9.7 0 0114 0l-1.2 1.2a8 8 0 00-11.6 0L1 5z"/></svg>
+        <svg class="battery-icon" width="27" height="12" viewBox="0 0 27 12" fill="currentColor"><rect x="0" y="0" width="24" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2.5" y="2.5" width="15" height="7" rx="1.5" fill="currentColor"/><path d="M25.5 4v4a2 2 0 000-4z"/></svg>
+      </div>
+    </div>
+
+    <div class="header">
+      <button class="back-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <div class="header-title">Онлайн-консультация</div>
+    </div>
+
+    <div class="screen-title">Для кого консультация?</div>
+    <div class="screen-subtitle">Выберите питомца</div>
+
+    <div class="content">
+      <div class="pet-card free" onclick="selectPet('Барсик', '🐕', 'dog', true)">
+        <div class="pet-avatar dog">🐕</div>
+        <div class="pet-info">
+          <div class="pet-name">Барсик</div>
+          <div class="pet-badge insurance">🟢 Страховка</div>
+        </div>
+        <div class="pet-price">
+          <div class="price-free">Бесплатно</div>
+          <span class="price-arrow">›</span>
+        </div>
+      </div>
+
+      <div class="pet-card free" onclick="selectPet('Мурка', '🐈', 'cat', true)">
+        <div class="pet-avatar cat">🐈</div>
+        <div class="pet-info">
+          <div class="pet-name">Мурка</div>
+          <div class="pet-badge promo">🏷️ Промокод</div>
+        </div>
+        <div class="pet-price">
+          <div class="price-free">Бесплатно</div>
+          <span class="price-arrow">›</span>
+        </div>
+      </div>
+
+      <div class="pet-card" onclick="selectPet('Рекс', '🐕', 'dog', false)">
+        <div class="pet-avatar dog">🐕</div>
+        <div class="pet-info">
+          <div class="pet-name">Рекс</div>
+        </div>
+        <div class="pet-price">
+          <div class="price-paid">799 ₽</div>
+          <span class="price-arrow">›</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Главная
+      </div>
+      <div class="nav-item active">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h4l3 3 3-3h4a2 2 0 002-2V5a2 2 0 00-2-2zm-7 13h-2v-2h2v2zm2.07-7.75l-.9.92C12.45 9.9 12 10.5 12 12h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-1.66 1.34-3 3-3s3 1.34 3 3c0 .66-.27 1.26-.7 1.7l-.23.55z"/></svg>
+        Консультации
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Сервисы
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+        Акции
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Профиль
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 2: Loading ===== -->
+  <div class="screen hidden" id="screen-loading">
+    <div class="status-bar">
+      <span>12:31</span>
+      <div class="status-bar-right">
+        <svg class="signal-icon" width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="7" rx="1"/><rect x="9" y="2" width="3" height="10" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1" opacity="0.3"/></svg>
+        <svg class="wifi-icon" width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 10.5a1.5 1.5 0 110 3 1.5 1.5 0 010-3zM3.5 7.5a6.3 6.3 0 019 0l-1.2 1.2a4.5 4.5 0 00-6.6 0L3.5 7.5zM1 5a9.7 9.7 0 0114 0l-1.2 1.2a8 8 0 00-11.6 0L1 5z"/></svg>
+        <svg class="battery-icon" width="27" height="12" viewBox="0 0 27 12" fill="currentColor"><rect x="0" y="0" width="24" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2.5" y="2.5" width="15" height="7" rx="1.5" fill="currentColor"/><path d="M25.5 4v4a2 2 0 000-4z"/></svg>
+      </div>
+    </div>
+
+    <div class="loading-screen">
+      <div class="loading-pet-icon" id="loading-icon">🐕</div>
+      <div class="loading-title" id="loading-title">Ищем врача для Барсика</div>
+      <div class="loading-subtitle">Обычно это занимает 1–3 минуты</div>
+      <div class="spinner"></div>
+      <div class="loading-steps">
+        <div class="loading-step active" id="step1">
+          <div class="step-dot">●</div>
+          Подключаем к дежурному врачу...
+        </div>
+        <div class="loading-step" id="step2">
+          <div class="step-dot">●</div>
+          Передаём данные о питомце
+        </div>
+        <div class="loading-step" id="step3">
+          <div class="step-dot">●</div>
+          Консультация начинается
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Главная
+      </div>
+      <div class="nav-item active">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h4l3 3 3-3h4a2 2 0 002-2V5a2 2 0 00-2-2zm-7 13h-2v-2h2v2zm2.07-7.75l-.9.92C12.45 9.9 12 10.5 12 12h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-1.66 1.34-3 3-3s3 1.34 3 3c0 .66-.27 1.26-.7 1.7l-.23.55z"/></svg>
+        Консультации
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Сервисы
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+        Акции
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Профиль
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 3: Payment ===== -->
+  <div class="screen hidden" id="screen-payment">
+    <div class="status-bar">
+      <span>12:31</span>
+      <div class="status-bar-right">
+        <svg class="signal-icon" width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="7" rx="1"/><rect x="9" y="2" width="3" height="10" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1" opacity="0.3"/></svg>
+        <svg class="wifi-icon" width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 10.5a1.5 1.5 0 110 3 1.5 1.5 0 010-3zM3.5 7.5a6.3 6.3 0 019 0l-1.2 1.2a4.5 4.5 0 00-6.6 0L3.5 7.5zM1 5a9.7 9.7 0 0114 0l-1.2 1.2a8 8 0 00-11.6 0L1 5z"/></svg>
+        <svg class="battery-icon" width="27" height="12" viewBox="0 0 27 12" fill="currentColor"><rect x="0" y="0" width="24" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2.5" y="2.5" width="15" height="7" rx="1.5" fill="currentColor"/><path d="M25.5 4v4a2 2 0 000-4z"/></svg>
+      </div>
+    </div>
+
+    <div class="header">
+      <button class="back-btn" onclick="goBack()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <div class="header-title">Оплата</div>
+    </div>
+
+    <div class="payment-content">
+      <div class="payment-pet-info">
+        <div class="payment-pet-avatar">🐕</div>
+        <div>
+          <div class="payment-pet-name">Консультация для Рекса</div>
+          <div class="payment-pet-type">Терапевт</div>
+        </div>
+      </div>
+
+      <div class="payment-section-label">Способ оплаты</div>
+
+      <div class="payment-card">
+        <div class="card-icon">MIR</div>
+        <div class="card-details">
+          <div class="card-name">Mir</div>
+          <div class="card-number">•••• 3104</div>
+        </div>
+        <div class="card-check">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="white"><path d="M10 3L4.5 8.5 2 6" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+
+      <div class="add-card">
+        <div class="add-card-icon">+</div>
+        <div class="add-card-text">Добавить новую карту</div>
+      </div>
+
+      <div class="payment-summary">
+        <div class="payment-label">Итого</div>
+        <div class="payment-amount">799 ₽</div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <button class="pay-btn" onclick="startPayment()">Оплатить 799 ₽</button>
+
+      <div class="payment-footer">
+        Нажимая «Оплатить», вы принимаете условия<br><a href="#">Пользовательского соглашения</a>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Главная
+      </div>
+      <div class="nav-item active">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h4l3 3 3-3h4a2 2 0 002-2V5a2 2 0 00-2-2zm-7 13h-2v-2h2v2zm2.07-7.75l-.9.92C12.45 9.9 12 10.5 12 12h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-1.66 1.34-3 3-3s3 1.34 3 3c0 .66-.27 1.26-.7 1.7l-.23.55z"/></svg>
+        Консультации
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Сервисы
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+        Акции
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Профиль
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function selectPet(name, emoji, type, isFree) {
+    const selectScreen = document.getElementById('screen-select');
+
+    if (isFree) {
+      const loadingScreen = document.getElementById('screen-loading');
+      const loadingIcon = document.getElementById('loading-icon');
+      const loadingTitle = document.getElementById('loading-title');
+
+      loadingIcon.textContent = emoji;
+      loadingIcon.className = 'loading-pet-icon ' + type;
+      loadingTitle.textContent = 'Ищем врача для ' + name;
+
+      selectScreen.classList.add('hidden-left');
+      loadingScreen.classList.remove('hidden');
+
+      // Animate steps
+      setTimeout(() => {
+        document.getElementById('step1').classList.remove('active');
+        document.getElementById('step1').classList.add('done');
+        document.getElementById('step1').querySelector('.step-dot').textContent = '✓';
+        document.getElementById('step2').classList.add('active');
+      }, 2000);
+
+      setTimeout(() => {
+        document.getElementById('step2').classList.remove('active');
+        document.getElementById('step2').classList.add('done');
+        document.getElementById('step2').querySelector('.step-dot').textContent = '✓';
+        document.getElementById('step3').classList.add('active');
+      }, 3500);
+
+      setTimeout(() => {
+        document.getElementById('step3').classList.remove('active');
+        document.getElementById('step3').classList.add('done');
+        document.getElementById('step3').querySelector('.step-dot').textContent = '✓';
+      }, 5000);
+
+    } else {
+      const paymentScreen = document.getElementById('screen-payment');
+      selectScreen.classList.add('hidden-left');
+      paymentScreen.classList.remove('hidden');
+    }
+  }
+
+  function goBack() {
+    const selectScreen = document.getElementById('screen-select');
+    const paymentScreen = document.getElementById('screen-payment');
+    const loadingScreen = document.getElementById('screen-loading');
+
+    paymentScreen.classList.add('hidden');
+    loadingScreen.classList.add('hidden');
+    selectScreen.classList.remove('hidden-left');
+
+    // Reset loading steps
+    ['step1', 'step2', 'step3'].forEach((id, i) => {
+      const step = document.getElementById(id);
+      step.classList.remove('active', 'done');
+      step.querySelector('.step-dot').textContent = '●';
+      if (i === 0) step.classList.add('active');
+    });
+  }
+
+  function startPayment() {
+    const paymentScreen = document.getElementById('screen-payment');
+    const loadingScreen = document.getElementById('screen-loading');
+    const loadingIcon = document.getElementById('loading-icon');
+    const loadingTitle = document.getElementById('loading-title');
+
+    loadingIcon.textContent = '🐕';
+    loadingIcon.className = 'loading-pet-icon dog';
+    loadingTitle.textContent = 'Ищем врача для Рекса';
+
+    paymentScreen.classList.add('hidden-left');
+    loadingScreen.classList.remove('hidden');
+
+    setTimeout(() => {
+      document.getElementById('step1').classList.remove('active');
+      document.getElementById('step1').classList.add('done');
+      document.getElementById('step1').querySelector('.step-dot').textContent = '✓';
+      document.getElementById('step2').classList.add('active');
+    }, 2000);
+
+    setTimeout(() => {
+      document.getElementById('step2').classList.remove('active');
+      document.getElementById('step2').classList.add('done');
+      document.getElementById('step2').querySelector('.step-dot').textContent = '✓';
+      document.getElementById('step3').classList.add('active');
+    }, 3500);
+
+    setTimeout(() => {
+      document.getElementById('step3').classList.remove('active');
+      document.getElementById('step3').classList.add('done');
+      document.getElementById('step3').querySelector('.step-dot').textContent = '✓';
+    }, 5000);
+  }
+</script>
+
+</body>
+</html>

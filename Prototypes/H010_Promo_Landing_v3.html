@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Телевет - Онлайн консультации с ветеринарами</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+            background: #F5F7FA;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Header */
+        .header {
+            background: #FFFFFF;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: #4A90E2;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            position: relative;
+        }
+
+        .logo-icon::before {
+            content: "🐾";
+        }
+
+        .santa-hat {
+            position: absolute;
+            top: -8px;
+            right: -6px;
+            font-size: 20px;
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: 700;
+            color: #4A90E2;
+        }
+
+        .logo-text span {
+            color: #4A90E2;
+        }
+
+        .nav {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .nav-item {
+            font-size: 16px;
+            color: #1A1F36;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .profile-link {
+            color: #FF6B6B;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: #FFFFFF;
+            padding: 0 24px 40px;
+            text-align: center;
+        }
+
+        /* Breadcrumbs */
+        .breadcrumbs {
+            padding: 16px 0;
+            font-size: 14px;
+            color: #9AA5B1;
+        }
+
+        .breadcrumbs a {
+            color: #9AA5B1;
+            text-decoration: none;
+        }
+
+        .breadcrumbs span {
+            margin: 0 8px;
+        }
+
+        /* Main Title */
+        .main-title {
+            font-size: 48px;
+            font-weight: 700;
+            color: #1A1F36;
+            margin-bottom: 8px;
+            line-height: 1.2;
+            margin-top: 24px;
+        }
+
+        /* ПРОМО-БЛОК - ПОД ЗАГОЛОВКОМ */
+        .promo-banner {
+            background: transparent;
+            padding: 16px 0 24px;
+            text-align: center;
+        }
+
+        .promo-text {
+            font-size: 18px;
+            color: #5E6C84;
+            font-weight: 400;
+            line-height: 1.5;
+        }
+
+        .promo-code-inline {
+            font-weight: 700;
+            color: #1A1F36;
+            background: #FFF9E6;
+            padding: 2px 8px;
+            border-radius: 4px;
+            border: 1px solid #FFD93D;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .promo-code-inline:hover {
+            background: #FFECB3;
+            border-color: #FFB020;
+        }
+
+        .subtitle {
+            font-size: 20px;
+            color: #5E6C84;
+            margin-bottom: 32px;
+            margin-top: 16px;
+        }
+
+        /* Symptom Cards */
+        .symptom-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .symptom-card {
+            background: #F5F7FA;
+            border-radius: 16px;
+            padding: 32px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .symptom-card:hover {
+            background: #FFFFFF;
+            border-color: #4A90E2;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(74, 144, 226, 0.15);
+        }
+
+        .symptom-icon {
+            width: 80px;
+            height: 80px;
+            background: #4A90E2;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+
+        .symptom-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1A1F36;
+            line-height: 1.4;
+        }
+
+        /* CTA Button */
+        .cta-section {
+            padding: 40px 24px;
+            text-align: center;
+        }
+
+        .cta-button {
+            background: #4A90E2;
+            color: #FFFFFF;
+            font-size: 18px;
+            font-weight: 600;
+            padding: 18px 64px;
+            border-radius: 32px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+        }
+
+        .cta-button:hover {
+            background: #3A7BC8;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(74, 144, 226, 0.4);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .symptom-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav {
+                display: none;
+            }
+
+            .main-title {
+                font-size: 32px;
+            }
+
+            .subtitle {
+                font-size: 16px;
+            }
+
+            .symptom-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .promo-text {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">
+            <div class="logo-icon">
+                <span class="santa-hat">🎅</span>
+            </div>
+            <div class="logo-text">pet<br>story</div>
+        </div>
+        <nav class="nav">
+            <a href="#" class="nav-item">Ветеринар онлайн</a>
+            <a href="#" class="nav-item">Сервисы ▾</a>
+            <a href="#" class="nav-item">Собаки ▾</a>
+            <a href="#" class="nav-item">Кошки ▾</a>
+            <a href="#" class="profile-link">
+                <span>👤</span>
+                <span>Профиль</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Hero Section -->
+    <div class="hero">
+        <!-- Breadcrumbs -->
+        <div class="breadcrumbs">
+            <a href="#">Главная</a>
+            <span>•</span>
+            <span>Онлайн-консультации с ветеринарами</span>
+        </div>
+
+        <!-- Main Title -->
+        <h1 class="main-title">Онлайн-консультации<br>с ветеринарами</h1>
+
+        <!-- ПРОМО-БЛОК (ПОД ЗАГОЛОВКОМ) -->
+        <div class="promo-banner">
+            <p class="promo-text">
+                Первая консультация со скидкой 25% по промокоду <span class="promo-code-inline">TELEVET25</span>
+            </p>
+        </div>
+
+        <!-- Subtitle -->
+        <p class="subtitle">С чем поможет врач?</p>
+
+        <!-- Symptom Cards -->
+        <div class="symptom-cards">
+            <div class="symptom-card">
+                <div class="symptom-icon">🦴</div>
+                <div class="symptom-title">Проблемы<br>с пищеварением</div>
+            </div>
+            <div class="symptom-card">
+                <div class="symptom-icon">💧</div>
+                <div class="symptom-title">Проблемы<br>с мочеиспусканием</div>
+            </div>
+            <div class="symptom-card">
+                <div class="symptom-icon">🐾</div>
+                <div class="symptom-title">Кожные<br>заболевания</div>
+            </div>
+            <div class="symptom-card">
+                <div class="symptom-icon">❓</div>
+                <div class="symptom-title">Другой вопрос</div>
+            </div>
+        </div>
+
+        <!-- CTA Button -->
+        <div class="cta-section">
+            <button class="cta-button">Подробнее</button>
+        </div>
+    </div>
+
+    <script>
+        // Копирование промокода при клике
+        document.querySelector('.promo-code-inline').addEventListener('click', function() {
+            const promoCode = 'TELEVET25';
+            navigator.clipboard.writeText(promoCode).then(() => {
+                const originalText = this.textContent;
+                this.textContent = '✓ Скопировано';
+                this.style.background = '#D4EDDA';
+                this.style.borderColor = '#28A745';
+
+                setTimeout(() => {
+                    this.textContent = originalText;
+                    this.style.background = '#FFF9E6';
+                    this.style.borderColor = '#FFD93D';
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+</html>

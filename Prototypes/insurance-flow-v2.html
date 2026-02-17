@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetStory — Страховка для питомца</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f6f7f8;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .container-narrow {
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Steps indicator */
+        .steps {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 40px;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .step-number.active {
+            background: #ffdd2d;
+            color: #333;
+        }
+
+        .step-number.completed {
+            background: #ffdd2d;
+            color: #333;
+        }
+
+        .step-number.inactive {
+            background: #e6e8eb;
+            color: #9299a2;
+        }
+
+        .step-label {
+            font-size: 14px;
+            color: #9299a2;
+        }
+
+        .step-label.active {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .step-divider {
+            width: 40px;
+            height: 1px;
+            background: #e6e8eb;
+        }
+
+        /* Cards */
+        .card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 28px;
+            margin-bottom: 24px;
+        }
+
+        .card-compact {
+            padding: 24px;
+        }
+
+        .card-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .card-subtitle {
+            font-size: 14px;
+            color: #9299a2;
+            margin-bottom: 24px;
+        }
+
+        /* Screen 1: Pet selection */
+        .pet-selector {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .pet-option {
+            flex: 1;
+            padding: 16px;
+            border: 2px solid #e6e8eb;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .pet-option:hover {
+            border-color: #ffdd2d;
+        }
+
+        .pet-option.selected {
+            border-color: #ffdd2d;
+            background: #fffce8;
+        }
+
+        .pet-option .icon {
+            font-size: 36px;
+            margin-bottom: 8px;
+        }
+
+        .pet-option .label {
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        /* Age selector */
+        .section-title {
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+
+        .age-toggle {
+            display: flex;
+            background: #f6f7f8;
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 16px;
+            width: fit-content;
+        }
+
+        .age-toggle-btn {
+            padding: 10px 20px;
+            border: none;
+            background: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #9299a2;
+            transition: all 0.2s;
+        }
+
+        .age-toggle-btn.active {
+            background: #fff;
+            color: #333;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .age-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .age-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            border: 2px solid #e6e8eb;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .age-option:hover {
+            border-color: #ffdd2d;
+        }
+
+        .age-option.selected {
+            border-color: #ffdd2d;
+            background: #fffce8;
+        }
+
+        .age-option.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .age-option.disabled:hover {
+            border-color: #e6e8eb;
+        }
+
+        .radio {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #e6e8eb;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .age-option.selected .radio {
+            border-color: #ffdd2d;
+        }
+
+        .age-option.selected .radio::after {
+            content: '';
+            width: 10px;
+            height: 10px;
+            background: #ffdd2d;
+            border-radius: 50%;
+        }
+
+        /* Date input */
+        .date-inputs {
+            display: flex;
+            gap: 12px;
+        }
+
+        .date-input {
+            flex: 1;
+        }
+
+        .date-input label {
+            display: block;
+            font-size: 12px;
+            color: #9299a2;
+            margin-bottom: 8px;
+        }
+
+        .date-input input,
+        .date-input select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #e6e8eb;
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .date-input input:focus,
+        .date-input select:focus {
+            border-color: #ffdd2d;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #ffdd2d;
+            color: #333;
+        }
+
+        .btn-primary:hover {
+            background: #fcc521;
+        }
+
+        .btn-primary:disabled {
+            background: #e6e8eb;
+            color: #9299a2;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: none;
+            color: #2787f5;
+            padding: 18px 0;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        /* Footer note */
+        .footer-note {
+            text-align: center;
+            color: #9299a2;
+            font-size: 13px;
+            margin-top: 20px;
+        }
+
+        /* Error message */
+        .error-message {
+            background: #fff3cd;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .error-message .icon {
+            font-size: 20px;
+        }
+
+        /* Screen 2: Tariffs */
+        .layout-with-sidebar {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 24px;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 24px;
+            height: fit-content;
+        }
+
+        .sidebar .price-display {
+            font-size: 14px;
+            color: #9299a2;
+            margin-bottom: 8px;
+        }
+
+        .sidebar .price {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 24px;
+        }
+
+        .sidebar-link {
+            display: block;
+            color: #2787f5;
+            text-decoration: none;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .tariff-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .tariff-card {
+            background: #fff;
+            border: 2px solid #e6e8eb;
+            border-radius: 20px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .tariff-card:hover {
+            border-color: #ffdd2d;
+        }
+
+        .tariff-card.selected {
+            border-color: #ffdd2d;
+            box-shadow: 0 0 0 2px #ffdd2d;
+        }
+
+        .tariff-badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ffdd2d;
+            color: #333;
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .tariff-badge.premium {
+            background: #ff7043;
+            color: #fff;
+        }
+
+        .tariff-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .tariff-name {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .tariff-radio {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #e6e8eb;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tariff-card.selected .tariff-radio {
+            border-color: #333;
+            background: #333;
+        }
+
+        .tariff-card.selected .tariff-radio::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #fff;
+            border-radius: 50%;
+        }
+
+        .tariff-feature {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .tariff-feature .check {
+            color: #00a86b;
+            font-size: 16px;
+            margin-top: 2px;
+        }
+
+        .tariff-feature .cross {
+            color: #ff5252;
+            font-size: 16px;
+            margin-top: 2px;
+        }
+
+        .tariff-feature-text {
+            flex: 1;
+        }
+
+        .tariff-feature-label {
+            font-size: 14px;
+            color: #333;
+        }
+
+        .tariff-feature-value {
+            display: inline-block;
+            background: #e8f5e9;
+            color: #00a86b;
+            padding: 2px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-left: 4px;
+        }
+
+        .tariff-feature-value.premium {
+            background: #fff3e0;
+            color: #ff7043;
+        }
+
+        .tariff-feature-sub {
+            font-size: 12px;
+            color: #9299a2;
+            margin-top: 2px;
+        }
+
+        .tariff-divider {
+            height: 1px;
+            background: #e6e8eb;
+            margin: 20px 0;
+        }
+
+        .tariff-price-old {
+            font-size: 14px;
+            color: #9299a2;
+            text-decoration: line-through;
+        }
+
+        .tariff-price {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ff5722;
+        }
+
+        .tariff-price-period {
+            font-size: 16px;
+            font-weight: 400;
+            color: #ff5722;
+        }
+
+        .tariff-price-monthly {
+            display: inline-block;
+            background: #fff3e0;
+            color: #ff7043;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-top: 8px;
+        }
+
+        .tariff-details-link {
+            color: #2787f5;
+            font-size: 14px;
+            text-decoration: none;
+            margin-top: 16px;
+            display: inline-block;
+        }
+
+        .info-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #e6e8eb;
+            color: #9299a2;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: help;
+            margin-left: 4px;
+        }
+
+        /* Promo code */
+        .promo-section {
+            margin-bottom: 24px;
+        }
+
+        .promo-toggle {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            margin-bottom: 12px;
+        }
+
+        .promo-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #e6e8eb;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .promo-checkbox.checked {
+            background: #2787f5;
+            border-color: #2787f5;
+        }
+
+        .promo-checkbox.checked::after {
+            content: '✓';
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .promo-input {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #e6e8eb;
+            border-radius: 12px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .promo-input:focus {
+            border-color: #ffdd2d;
+        }
+
+        /* Navigation */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 32px;
+        }
+
+        /* Screen 3: Form */
+        .form-section {
+            margin-bottom: 32px;
+        }
+
+        .form-section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-section-subtitle {
+            font-size: 14px;
+            color: #9299a2;
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            position: relative;
+        }
+
+        .form-group label {
+            position: absolute;
+            top: 8px;
+            left: 16px;
+            font-size: 12px;
+            color: #9299a2;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 28px 16px 12px;
+            border: 2px solid #e6e8eb;
+            border-radius: 12px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #ffdd2d;
+        }
+
+        .form-group .valid-icon {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #00a86b;
+        }
+
+        .form-group.error input {
+            border-color: #ff5252;
+        }
+
+        .form-group .error-text {
+            color: #ff5252;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        /* Checkbox agreement */
+        .agreement {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .agreement-checkbox {
+            width: 24px;
+            height: 24px;
+            min-width: 24px;
+            border: 2px solid #e6e8eb;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 2px;
+        }
+
+        .agreement-checkbox.checked {
+            background: #2787f5;
+            border-color: #2787f5;
+        }
+
+        .agreement-checkbox.checked::after {
+            content: '✓';
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .agreement-text {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .agreement-text a {
+            color: #2787f5;
+            text-decoration: none;
+        }
+
+        /* Selected plan summary */
+        .plan-summary {
+            background: #f6f7f8;
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .plan-summary-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .plan-summary-title {
+            font-weight: 600;
+        }
+
+        .plan-summary-details {
+            font-size: 14px;
+            color: #9299a2;
+        }
+
+        .plan-summary-change {
+            color: #2787f5;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        /* Hide screens */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: #fff;
+            border-radius: 24px;
+            padding: 32px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .modal-subtitle {
+            font-size: 14px;
+            color: #9299a2;
+            margin-bottom: 24px;
+        }
+
+        .modal-phone {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .code-inputs {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+
+        .code-input {
+            width: 48px;
+            height: 56px;
+            border: 2px solid #e6e8eb;
+            border-radius: 12px;
+            font-size: 24px;
+            font-weight: 600;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .code-input:focus {
+            border-color: #ffdd2d;
+        }
+
+        .code-input.filled {
+            border-color: #00a86b;
+            background: #f0fdf4;
+        }
+
+        .resend-link {
+            color: #9299a2;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .resend-link a {
+            color: #2787f5;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .resend-link .timer {
+            color: #9299a2;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #9299a2;
+        }
+
+        .modal-wrapper {
+            position: relative;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .layout-with-sidebar {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                order: -1;
+            }
+
+            .tariff-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Screen 1: Pet & Age Selection -->
+    <div id="screen1" class="screen active">
+        <div class="container-narrow">
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number active">1</div>
+                    <span class="step-label active">Питомец</span>
+                </div>
+                <div class="step-divider"></div>
+                <div class="step">
+                    <div class="step-number inactive">2</div>
+                    <span class="step-label">Тариф</span>
+                </div>
+                <div class="step-divider"></div>
+                <div class="step">
+                    <div class="step-number inactive">3</div>
+                    <span class="step-label">Оформление</span>
+                </div>
+            </div>
+
+            <div class="card card-compact">
+                <h1 class="card-title">Рассчитайте стоимость страховки 🐾</h1>
+                <p class="card-subtitle">Заполните информацию о питомце для расчёта стоимости</p>
+
+                <div class="section-title">Кого страхуем?</div>
+                <div class="pet-selector">
+                    <div class="pet-option selected" data-pet="dog" onclick="selectPet('dog')">
+                        <div class="icon">🐕</div>
+                        <div class="label">Собаку</div>
+                    </div>
+                    <div class="pet-option" data-pet="cat" onclick="selectPet('cat')">
+                        <div class="icon">🐱</div>
+                        <div class="label">Кошку</div>
+                    </div>
+                </div>
+
+                <div class="section-title">Возраст питомца</div>
+                <div class="age-toggle">
+                    <button class="age-toggle-btn active" onclick="toggleAgeType('approximate')">Примерный</button>
+                    <button class="age-toggle-btn" onclick="toggleAgeType('exact')">Точный</button>
+                </div>
+
+                <div id="age-approximate">
+                    <div class="age-options">
+                        <div class="age-option disabled" data-age="under3m">
+                            <div class="radio"></div>
+                            <span>До 3 месяцев</span>
+                        </div>
+                        <div class="age-option" data-age="3m-1y" onclick="selectAge('3m-1y')">
+                            <div class="radio"></div>
+                            <span>От 3 месяцев до года</span>
+                        </div>
+                        <div class="age-option selected" data-age="1y-8y" onclick="selectAge('1y-8y')">
+                            <div class="radio"></div>
+                            <span>От года до 8 лет</span>
+                        </div>
+                        <div class="age-option disabled" data-age="over8y">
+                            <div class="radio"></div>
+                            <span>Старше 8 лет</span>
+                        </div>
+                    </div>
+
+                    <div class="error-message" id="age-error" style="display: none;">
+                        <span class="icon">⚠️</span>
+                        <span>К сожалению, мы страхуем питомцев от 3 месяцев до 8 лет</span>
+                    </div>
+                </div>
+
+                <div id="age-exact" style="display: none;">
+                    <div class="date-inputs">
+                        <div class="date-input">
+                            <label>День</label>
+                            <input type="number" placeholder="ДД" min="1" max="31" id="birth-day">
+                        </div>
+                        <div class="date-input">
+                            <label>Месяц</label>
+                            <select id="birth-month">
+                                <option value="">Месяц</option>
+                                <option value="1">Январь</option>
+                                <option value="2">Февраль</option>
+                                <option value="3">Март</option>
+                                <option value="4">Апрель</option>
+                                <option value="5">Май</option>
+                                <option value="6">Июнь</option>
+                                <option value="7">Июль</option>
+                                <option value="8">Август</option>
+                                <option value="9">Сентябрь</option>
+                                <option value="10">Октябрь</option>
+                                <option value="11">Ноябрь</option>
+                                <option value="12">Декабрь</option>
+                            </select>
+                        </div>
+                        <div class="date-input">
+                            <label>Год</label>
+                            <input type="number" placeholder="ГГГГ" min="2017" max="2025" id="birth-year">
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 24px;">
+                    <button class="btn btn-primary btn-block" onclick="goToScreen(2)">Рассчитать</button>
+                </div>
+
+                <p class="footer-note">Страхуем питомцев от 3 месяцев до 8 лет</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 2: Tariff Selection -->
+    <div id="screen2" class="screen">
+        <div class="container">
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number completed">✓</div>
+                    <span class="step-label">Питомец</span>
+                </div>
+                <div class="step-divider"></div>
+                <div class="step">
+                    <div class="step-number active">2</div>
+                    <span class="step-label active">Тариф</span>
+                </div>
+                <div class="step-divider"></div>
+                <div class="step">
+                    <div class="step-number inactive">3</div>
+                    <span class="step-label">Оформление</span>
+                </div>
+            </div>
+
+            <div class="layout-with-sidebar">
+                <div class="main-content">
+                    <div class="card">
+                        <h1 class="card-title">Выбор тарифа</h1>
+                        <p class="card-subtitle" id="tariff-subtitle">Собака • От года до 8 лет</p>
+
+                        <div class="promo-section">
+                            <div class="promo-toggle" onclick="togglePromo()">
+                                <div class="promo-checkbox" id="promo-checkbox"></div>
+                                <span>У меня есть промокод</span>
+                            </div>
+                            <input type="text" class="promo-input" placeholder="Промокод" id="promo-input" style="display: none;">
+                        </div>
+
+                        <div class="section-title">Выбор защиты для годового полиса</div>
+
+                        <div class="tariff-cards">
+                            <!-- Basic -->
+                            <div class="tariff-card" data-tariff="basic" onclick="selectTariff('basic')">
+                                <div class="tariff-header">
+                                    <div class="tariff-name">Базовый</div>
+                                    <div class="tariff-radio"></div>
+                                </div>
+
+                                <div class="tariff-feature">
+                                    <span class="check">✓</span>
+                                    <div class="tariff-feature-text">
+                                        <div class="tariff-feature-label">
+                                            Лечение в клиниках
+                                            <span class="tariff-feature-value">100 000 ₽</span>
+                                            <span class="info-icon">i</span>
+                                        </div>
+                                        <div class="tariff-feature-sub">при травме или несчастном случае</div>
+                                    </div>
+                                </div>
+
+                                <div class="tariff-feature">
+                                    <span class="check">✓</span>
+                                    <div class="tariff-feature-text">
+                                        <div class="tariff-feature-label">
+                                            Возмещение ущерба до
+                                            <span class="tariff-feature-value">50 000 ₽</span>
+                                            <span class="info-icon">i</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="tariff-feature">
+                                    <span class="check">✓</span>
+                                    <div class="tariff-feature-text">
+                                        <div class="tariff-feature-label">
+                                            Онлайн-терапевт <strong>безлимитно</strong>
+                                            <span class="info-icon">i</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="tariff-feature">
+                                    <span class="cross">✗</span>
+                                    <div class="tariff-feature-text">
+                                        <div class="tariff-feature-label" style="color: #9299a2;">
+                                            Онлайн-специалисты
+                                        </div>
+                                        <div class="tariff-feature-sub">диетолог, зоопсихолог, дерматолог</div>
+                                    </div>
+                                </div>
+
+                                <div class="tariff-divider"></div>
+
+                                <div class="tariff-price-old">6 000 ₽</div>
+                                <div class="tariff-price">2 999 ₽ <span class="tariff-price-period">/ год</span></div>
+                                <div class="tariff-price-monthly">всего 250 ₽ в мес.</div>
+
+                                <a href="#" class="tariff-details-link">Подробнее</a>
+                            </div>
+
+                            <!-- Standard -->
+                            <div class="tariff-card selected" data-tariff="standard" onclick="selectTariff('standard')">
+                                <div class="tariff-badge">Хит продаж</div>
+                                <div class="tariff-header">
+                                    <div class="tariff-name">Стандарт</div>
+                                    <div class="tariff-radio"></div>
+                                </div>
+
+                                <div class="tariff-feature">
+                                    <span class="check">✓</span>
+                                    <div class="tariff-feature-text">
+                                        <div class="tariff-feature-label">
+                                            Лечение в клиниках
+                                            <span class="tariff-feature-value">200 000 ₽</span>
+                                            <span class="info-icon">i</span>
+                                        </div>
+                                        <div class="tariff-feature-sub">различных заболеваний</div>
+                                    </div>
+                                </div>
+
+                                <div class="tariff-feature">
+                                    <span class="check">✓</span>
+                                    <div class="tariff-feature-text">
+                                        <div class="tariff-feature-label">
+                                            Возмещение ущерба до
+                                            <span class="tariff-feature-value">100 000 ₽</span>
+                                            <span class="info-icon">i</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="tariff-feature">
+                                    <span class="check">✓</span>
+                                    <div class="tariff-feature-text">
+                                        <div class="tariff-feature-label">
+                                            Онлайн-терапевт <strong>безлимитно</strong>
+                                            <span class="info-icon">i</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="tariff-feature">
+                                    <span class="check">✓</span>
+                                    <div class="tariff-feature-text">
+                                        <div class="tariff-feature-label">
+                                            Онлайн-специалисты
+                                            <span class="tariff-feature-value">по 1 консультации</span>
+                                            <span class="info-icon">i</span>
+                                        </div>
+                                        <div class="tariff-feature-sub">диетолог, зоопсихолог, дерматолог</div>
+                                    </div>
+                                </div>
+
+                                <div class="tariff-divider"></div>
+
+                                <div class="tariff-price-old">8 000 ₽</div>
+                                <div class="tariff-price">4 999 ₽ <span class="tariff-price-period">/ год</span></div>
+                                <div class="tariff-price-monthly">всего 417 ₽ в мес.</div>
+
+                                <a href="#" class="tariff-details-link">Подробнее</a>
+                            </div>
+
+                            <!-- Premium -->
+                            <div class="tariff-card" data-tariff="premium" onclick="selectTariff('premium')">
+                                <div class="tariff-badge premium">Максимальное покрытие</div>
+                                <div class="tariff-header">
+                                    <div class="tariff-name">Премиум</div>
+                                    <div class="tariff-radio"></div>
+                                </div>
+
+                                <div class="tariff-feature">
+                                    <span class="check">✓</span>
+                                    <div class="tariff-feature-text">
+                                        <div class="tariff-feature-label">
+                                            Лечение в клиниках
+                                            <span class="tariff-feature-value premium">300 000 ₽</span>
+                                            <span class="info-icon">i</span>
+                                        </div>
+                                        <div class="tariff-feature-sub">различных заболеваний</div>
+                                    </div>
+                                </div>
+
+                                <div class="tariff-feature">
+                                    <span class="check">✓</span>
+                                    <div class="tariff-feature-text">
+                                        <div class="tariff-feature-label">
+                                            Возмещение ущерба до
+                                            <span class="tariff-feature-value premium">150 000 ₽</span>
+                                            <span class="info-icon">i</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="tariff-feature">
+                                    <span class="check">✓</span>
+                                    <div class="tariff-feature-text">
+                                        <div class="tariff-feature-label">
+                                            Онлайн-терапевт <strong>безлимитно</strong>
+                                            <span class="info-icon">i</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="tariff-feature">
+                                    <span class="check">✓</span>
+                                    <div class="tariff-feature-text">
+                                        <div class="tariff-feature-label">
+                                            Онлайн-специалисты
+                                            <span class="tariff-feature-value premium">безлимитно</span>
+                                            <span class="info-icon">i</span>
+                                        </div>
+                                        <div class="tariff-feature-sub">диетолог, зоопсихолог, дерматолог</div>
+                                    </div>
+                                </div>
+
+                                <div class="tariff-divider"></div>
+
+                                <div class="tariff-price-old">10 000 ₽</div>
+                                <div class="tariff-price">5 999 ₽ <span class="tariff-price-period">/ год</span></div>
+                                <div class="tariff-price-monthly">всего 500 ₽ в мес.</div>
+
+                                <a href="#" class="tariff-details-link">Подробнее</a>
+                            </div>
+                        </div>
+
+                        <div class="nav-buttons">
+                            <button class="btn btn-secondary" onclick="goToScreen(1)">← Назад</button>
+                            <button class="btn btn-primary" onclick="goToScreen(3)">Далее</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar">
+                    <div class="card">
+                        <div class="price-display">Стоимость годового полиса:</div>
+                        <div class="price" id="sidebar-price">4 999 ₽</div>
+                        <a href="#" class="sidebar-link">Правила страхования</a>
+                        <a href="#" class="sidebar-link">Пример полиса</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 3: Form -->
+    <div id="screen3" class="screen">
+        <div class="container">
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number completed">✓</div>
+                    <span class="step-label">Питомец</span>
+                </div>
+                <div class="step-divider"></div>
+                <div class="step">
+                    <div class="step-number completed">✓</div>
+                    <span class="step-label">Тариф</span>
+                </div>
+                <div class="step-divider"></div>
+                <div class="step">
+                    <div class="step-number active">3</div>
+                    <span class="step-label active">Оформление</span>
+                </div>
+            </div>
+
+            <div class="layout-with-sidebar">
+                <div class="main-content">
+                    <div class="card">
+                        <h1 class="card-title">Данные для оформления</h1>
+
+                        <div class="plan-summary">
+                            <div class="plan-summary-info">
+                                <div class="plan-summary-title" id="summary-tariff">Стандарт • 4 999 ₽/год</div>
+                                <div class="plan-summary-details" id="summary-pet">Собака • От года до 8 лет</div>
+                            </div>
+                            <a href="#" class="plan-summary-change" onclick="goToScreen(2); return false;">Изменить →</a>
+                        </div>
+
+                        <div class="form-section">
+                            <div class="form-section-title">Данные питомца</div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Кличка питомца*</label>
+                                    <input type="text" id="pet-name" placeholder="">
+                                </div>
+                                <div class="form-group">
+                                    <label>Порода*</label>
+                                    <select id="pet-breed">
+                                        <option value="">Выберите породу</option>
+                                        <option value="french-bulldog">Французский бульдог</option>
+                                        <option value="labrador">Лабрадор</option>
+                                        <option value="german-shepherd">Немецкая овчарка</option>
+                                        <option value="corgi">Корги</option>
+                                        <option value="poodle">Пудель</option>
+                                        <option value="mixed">Метис</option>
+                                        <option value="other">Другая</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <div class="form-section-title">Страхователь</div>
+                            <div class="form-section-subtitle">Страхователь — тот, кто покупает страховку</div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Фамилия, имя и отчество*</label>
+                                    <input type="text" id="owner-name" placeholder="">
+                                    <span class="valid-icon" style="display: none;">✓</span>
+                                </div>
+                                <div class="form-group">
+                                    <label>Дата рождения*</label>
+                                    <input type="text" id="owner-birthday" placeholder="ДД.ММ.ГГГГ">
+                                    <span class="valid-icon" style="display: none;">✓</span>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Мобильный телефон*</label>
+                                    <input type="tel" id="owner-phone" placeholder="+7 (___) ___-__-__">
+                                    <span class="valid-icon" style="display: none;">✓</span>
+                                </div>
+                                <div class="form-group">
+                                    <label>Электронная почта*</label>
+                                    <input type="email" id="owner-email" placeholder="ivan@domain.ru">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <div class="form-section-title">Настройки полиса</div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Дата начала действия*</label>
+                                    <input type="text" id="policy-start" placeholder="ДД.ММ.ГГГГ" value="10.02.2026">
+                                    <span class="valid-icon">✓</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="agreement">
+                            <div class="agreement-checkbox checked" onclick="toggleAgreement(this)"></div>
+                            <div class="agreement-text">
+                                Мне исполнилось 18 лет, я согласен на обработку и передачу персональных данных, принимаю
+                                <a href="#">полисные условия страхования</a> ПАО «Группа Ренессанс Страхование» и
+                                <a href="#">политику защиты персональных данных</a>
+                            </div>
+                        </div>
+
+                        <div class="agreement">
+                            <div class="agreement-checkbox" onclick="toggleAgreement(this)"></div>
+                            <div class="agreement-text">
+                                Я даю согласие на получение <a href="#">рекламной рассылки</a>
+                            </div>
+                        </div>
+
+                        <div class="nav-buttons">
+                            <button class="btn btn-secondary" onclick="goToScreen(2)">← Назад</button>
+                            <button class="btn btn-primary" onclick="showVerificationModal()">Подтвердить и перейти к оплате</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar">
+                    <div class="card">
+                        <div class="price-display">Стоимость годового полиса:</div>
+                        <div class="price" id="sidebar-price-2">4 999 ₽</div>
+                        <a href="#" class="sidebar-link">Правила страхования</a>
+                        <a href="#" class="sidebar-link">Пример полиса</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Verification Modal -->
+    <div class="modal-overlay" id="verification-modal">
+        <div class="modal-wrapper">
+            <div class="modal">
+                <div class="modal-title">Подтверждение номера</div>
+                <div class="modal-subtitle">
+                    Введите код подтверждения из SMS,<br>
+                    отправленного на номер<br>
+                    <span class="modal-phone" id="modal-phone">+7 (919) ***-**-61</span>
+                </div>
+
+                <div class="code-inputs">
+                    <input type="text" class="code-input" maxlength="1" data-index="0" oninput="handleCodeInput(this)" onkeydown="handleCodeKeydown(event, this)">
+                    <input type="text" class="code-input" maxlength="1" data-index="1" oninput="handleCodeInput(this)" onkeydown="handleCodeKeydown(event, this)">
+                    <input type="text" class="code-input" maxlength="1" data-index="2" oninput="handleCodeInput(this)" onkeydown="handleCodeKeydown(event, this)">
+                    <input type="text" class="code-input" maxlength="1" data-index="3" oninput="handleCodeInput(this)" onkeydown="handleCodeKeydown(event, this)">
+                </div>
+
+                <div class="resend-link">
+                    <span id="resend-timer">Отправить повторно через <span class="timer">55 сек</span></span>
+                    <a id="resend-link" style="display: none;" onclick="resendCode()">Отправить код повторно</a>
+                </div>
+
+                <button class="btn btn-primary btn-block" id="verify-btn" onclick="verifyCode()" disabled>Подтвердить</button>
+
+                <div style="margin-top: 16px;">
+                    <a href="#" style="color: #9299a2; font-size: 14px; text-decoration: none;" onclick="closeVerificationModal(); return false;">Отмена</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Screen -->
+    <div id="screen4" class="screen">
+        <div class="container-narrow">
+            <div class="card" style="text-align: center; padding: 48px 32px;">
+                <div style="font-size: 64px; margin-bottom: 24px;">✅</div>
+                <h1 class="card-title">Оплата прошла успешно!</h1>
+                <p class="card-subtitle" style="margin-bottom: 32px;">
+                    Полис отправлен на вашу почту.<br>
+                    Теперь вы можете пользоваться всеми преимуществами страховки.
+                </p>
+                <button class="btn btn-primary" onclick="location.reload()">На главную</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let state = {
+            pet: 'dog',
+            ageType: 'approximate',
+            age: '1y-8y',
+            tariff: 'standard'
+        };
+
+        const tariffPrices = {
+            basic: { price: '2 999', monthly: '250' },
+            standard: { price: '4 999', monthly: '417' },
+            premium: { price: '5 999', monthly: '500' }
+        };
+
+        const tariffNames = {
+            basic: 'Базовый',
+            standard: 'Стандарт',
+            premium: 'Премиум'
+        };
+
+        const ageLabels = {
+            '3m-1y': 'От 3 месяцев до года',
+            '1y-8y': 'От года до 8 лет'
+        };
+
+        // Functions
+        function selectPet(pet) {
+            state.pet = pet;
+            document.querySelectorAll('.pet-option').forEach(el => {
+                el.classList.toggle('selected', el.dataset.pet === pet);
+            });
+            updateSummary();
+        }
+
+        function toggleAgeType(type) {
+            state.ageType = type;
+            document.querySelectorAll('.age-toggle-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent.toLowerCase().includes(type === 'approximate' ? 'примерный' : 'точный'));
+            });
+            document.getElementById('age-approximate').style.display = type === 'approximate' ? 'block' : 'none';
+            document.getElementById('age-exact').style.display = type === 'exact' ? 'block' : 'none';
+        }
+
+        function selectAge(age) {
+            if (age === 'under3m' || age === 'over8y') {
+                document.getElementById('age-error').style.display = 'flex';
+                return;
+            }
+            document.getElementById('age-error').style.display = 'none';
+            state.age = age;
+            document.querySelectorAll('.age-option').forEach(el => {
+                el.classList.toggle('selected', el.dataset.age === age);
+            });
+            updateSummary();
+        }
+
+        function selectTariff(tariff) {
+            state.tariff = tariff;
+            document.querySelectorAll('.tariff-card').forEach(el => {
+                el.classList.toggle('selected', el.dataset.tariff === tariff);
+            });
+            updatePrices();
+            updateSummary();
+        }
+
+        function togglePromo() {
+            const checkbox = document.getElementById('promo-checkbox');
+            const input = document.getElementById('promo-input');
+            checkbox.classList.toggle('checked');
+            input.style.display = checkbox.classList.contains('checked') ? 'block' : 'none';
+        }
+
+        function toggleAgreement(el) {
+            el.classList.toggle('checked');
+        }
+
+        function updatePrices() {
+            const price = tariffPrices[state.tariff].price;
+            document.getElementById('sidebar-price').textContent = price + ' ₽';
+            document.getElementById('sidebar-price-2').textContent = price + ' ₽';
+        }
+
+        function updateSummary() {
+            const petLabel = state.pet === 'dog' ? 'Собака' : 'Кошка';
+            const ageLabel = ageLabels[state.age] || state.age;
+            const tariffLabel = tariffNames[state.tariff];
+            const price = tariffPrices[state.tariff].price;
+
+            document.getElementById('tariff-subtitle').textContent = `${petLabel} • ${ageLabel}`;
+            document.getElementById('summary-tariff').textContent = `${tariffLabel} • ${price} ₽/год`;
+            document.getElementById('summary-pet').textContent = `${petLabel} • ${ageLabel}`;
+        }
+
+        function goToScreen(num) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen' + num).classList.add('active');
+            window.scrollTo(0, 0);
+            updateSummary();
+        }
+
+        function submitForm() {
+            alert('Переход к оплате...\n\nВыбран тариф: ' + tariffNames[state.tariff] + '\nСтоимость: ' + tariffPrices[state.tariff].price + ' ₽/год');
+        }
+
+        // Verification Modal
+        let resendTimer = null;
+        let resendSeconds = 55;
+
+        function showVerificationModal() {
+            const phone = document.getElementById('owner-phone').value || '+7 (919) ***-**-61';
+            // Mask phone for display
+            const maskedPhone = phone.replace(/(\d{3})\d{3}(\d{2})(\d{2})/, '$1 ***-**-$3');
+            document.getElementById('modal-phone').textContent = maskedPhone || '+7 (919) ***-**-61';
+
+            document.getElementById('verification-modal').classList.add('active');
+            document.querySelector('.code-input').focus();
+
+            // Start resend timer
+            resendSeconds = 55;
+            startResendTimer();
+        }
+
+        function closeVerificationModal() {
+            document.getElementById('verification-modal').classList.remove('active');
+            // Clear code inputs
+            document.querySelectorAll('.code-input').forEach(input => {
+                input.value = '';
+                input.classList.remove('filled');
+            });
+            document.getElementById('verify-btn').disabled = true;
+            clearInterval(resendTimer);
+        }
+
+        function handleCodeInput(input) {
+            const value = input.value;
+
+            // Only allow digits
+            input.value = value.replace(/\D/g, '');
+
+            if (input.value) {
+                input.classList.add('filled');
+                // Move to next input
+                const index = parseInt(input.dataset.index);
+                const nextInput = document.querySelector(`.code-input[data-index="${index + 1}"]`);
+                if (nextInput) {
+                    nextInput.focus();
+                }
+            } else {
+                input.classList.remove('filled');
+            }
+
+            // Check if all inputs are filled
+            checkCodeComplete();
+        }
+
+        function handleCodeKeydown(event, input) {
+            if (event.key === 'Backspace' && !input.value) {
+                const index = parseInt(input.dataset.index);
+                const prevInput = document.querySelector(`.code-input[data-index="${index - 1}"]`);
+                if (prevInput) {
+                    prevInput.focus();
+                    prevInput.value = '';
+                    prevInput.classList.remove('filled');
+                }
+            }
+        }
+
+        function checkCodeComplete() {
+            const inputs = document.querySelectorAll('.code-input');
+            const allFilled = Array.from(inputs).every(input => input.value.length === 1);
+            document.getElementById('verify-btn').disabled = !allFilled;
+        }
+
+        function startResendTimer() {
+            clearInterval(resendTimer);
+            document.getElementById('resend-timer').style.display = 'inline';
+            document.getElementById('resend-link').style.display = 'none';
+
+            resendTimer = setInterval(() => {
+                resendSeconds--;
+                document.querySelector('.timer').textContent = resendSeconds + ' сек';
+
+                if (resendSeconds <= 0) {
+                    clearInterval(resendTimer);
+                    document.getElementById('resend-timer').style.display = 'none';
+                    document.getElementById('resend-link').style.display = 'inline';
+                }
+            }, 1000);
+        }
+
+        function resendCode() {
+            resendSeconds = 55;
+            startResendTimer();
+            // Clear inputs
+            document.querySelectorAll('.code-input').forEach(input => {
+                input.value = '';
+                input.classList.remove('filled');
+            });
+            document.querySelector('.code-input').focus();
+        }
+
+        function verifyCode() {
+            const code = Array.from(document.querySelectorAll('.code-input'))
+                .map(input => input.value)
+                .join('');
+
+            // Simulate verification (accept any 4-digit code)
+            if (code.length === 4) {
+                closeVerificationModal();
+                // Simulate payment redirect
+                setTimeout(() => {
+                    if (confirm('Симуляция: Переход на страницу оплаты CloudPayments\n\nСумма: ' + tariffPrices[state.tariff].price + ' ₽\n\nНажмите OK для симуляции успешной оплаты')) {
+                        goToScreen(4);
+                    }
+                }, 300);
+            }
+        }
+
+        // Initialize
+        updateSummary();
+    </script>
+</body>
+</html>

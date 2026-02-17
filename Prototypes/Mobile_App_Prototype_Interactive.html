@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PetStory Mobile App Prototype</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Montserrat', sans-serif; background-color: #f3f4f6; }
+        .iphone-frame {
+            width: 375px;
+            height: 812px;
+            background: white;
+            border-radius: 40px;
+            box-shadow: 0 0 0 10px #1f2937, 0 20px 50px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+            margin: 20px auto;
+        }
+        .notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 160px;
+            height: 30px;
+            background: #1f2937;
+            border-radius: 0 0 20px 20px;
+            z-index: 50;
+        }
+        .screen-content {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding-top: 40px;
+        }
+        .btn-primary {
+            background-color: #F5A38D;
+            color: white;
+            padding: 16px;
+            border-radius: 30px;
+            font-weight: 700;
+            text-align: center;
+            transition: opacity 0.2s;
+        }
+        .btn-primary:active { opacity: 0.8; }
+        .pulse { animation: pulse 2s infinite; }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const App = () => {
+            const [screen, setScreen] = useState('welcome');
+            const [petType, setPetType] = useState('dog');
+            const [symptoms, setSymptoms] = useState([]);
+            const [waitTime, setWaitTime] = useState(0);
+
+            // Screen Navigation
+            const navigate = (newScreen) => setScreen(newScreen);
+
+            // Components
+            const Header = ({ title, showBack = true }) => (
+                <div className="flex items-center justify-between p-4 border-b">
+                    {showBack ? (
+                        <button onClick={() => navigate('welcome')} className="text-blue-600 font-medium">← Назад</button>
+                    ) : <div className="w-10"></div>}
+                    <div className="font-bold text-lg">{title}</div>
+                    <div className="w-10"></div>
+                </div>
+            );
+
+            // 1. WELCOME SCREEN (H008, H005)
+            const WelcomeScreen = () => (
+                <div className="p-6 flex flex-col h-full bg-slate-50">
+                    <div className="mt-8 text-center">
+                        <div className="text-blue-600 font-black text-3xl mb-2 italic">petstory</div>
+                        <h1 className="text-2xl font-bold text-gray-800">Забота о питомце в одном приложении</h1>
+                    </div>
+
+                    <div className="mt-12 space-y-4">
+                        <div className="bg-white p-5 rounded-3xl shadow-sm border border-orange-100 flex items-center justify-between" onClick={() => navigate('checker')}>
+                            <div>
+                                <h3 className="font-bold text-lg">Симптом-чекер</h3>
+                                <p className="text-sm text-gray-500">Узнайте, что с питомцем</p>
+                            </div>
+                            <div className="text-2xl">🔍</div>
+                        </div>
+
+                        <div className="bg-white p-5 rounded-3xl shadow-sm border border-blue-100 flex items-center justify-between" onClick={() => navigate('consultation')}>
+                            <div>
+                                <h3 className="font-bold text-lg">Дежурный ветеринар</h3>
+                                <p className="text-sm text-gray-500">Ответ в течение 5 мин</p>
+                                <div className="mt-2 inline-block bg-blue-50 text-blue-600 text-xs font-bold px-2 py-1 rounded">799 ₽</div>
+                            </div>
+                            <div className="text-2xl text-blue-500">🩺</div>
+                        </div>
+
+                        <div className="bg-white p-5 rounded-3xl shadow-sm border border-green-100 flex items-center justify-between" onClick={() => navigate('history')}>
+                            <div>
+                                <h3 className="font-bold text-lg">Мои врачи</h3>
+                                <p className="text-sm text-gray-500">История и повторные записи</p>
+                            </div>
+                            <div className="text-2xl text-green-500">📋</div>
+                        </div>
+                    </div>
+
+                    <div className="mt-auto mb-10 text-center">
+                        <div className="text-xs text-gray-400 mb-4">542 владельца получили помощь за последние 24 часа</div>
+                        <button className="w-full btn-primary shadow-lg" onClick={() => navigate('consultation')}>Начать консультацию за 799 ₽</button>
+                    </div>
+                </div>
+            );
+
+            // 2. SYMPTOM CHECKER (H002, H003)
+            const CheckerScreen = () => (
+                <div className="h-full bg-white flex flex-col">
+                    <Header title="Симптом-чекер" />
+                    <div className="p-6">
+                        <h2 className="text-xl font-bold mb-4">Что беспокоит вашего питомца?</h2>
+                        <div className="grid grid-cols-2 gap-3">
+                            {['Рвота', 'Диарея', 'Вялость', 'Зуд', 'Кашель', 'Хромота'].map(s => (
+                                <button 
+                                    key={s}
+                                    onClick={() => setSymptoms(prev => prev.includes(s) ? prev.filter(x => x!==s) : [...prev, s])}
+                                    className={`p-4 rounded-2xl border-2 transition ${symptoms.includes(s) ? 'border-orange-400 bg-orange-50 text-orange-700 font-bold' : 'border-gray-100 bg-gray-50'}`}
+                                >
+                                    {s}
+                                </button>
+                            ))}
+                        </div>
+
+                        {symptoms.length > 0 && (
+                            <div className="mt-8 p-4 bg-red-50 rounded-2xl border border-red-100">
+                                <h4 className="font-bold text-red-800 text-sm mb-1">Риск по породе (Корги)</h4>
+                                <p className="text-xs text-red-600 mb-3">Эти симптомы могут указывать на проблемы с ЖКТ. Рекомендуем страховку PetStory.</p>
+                                <button className="bg-red-600 text-white text-xs font-bold py-2 px-4 rounded-full">Узнать про страховку →</button>
+                            </div>
+                        )}
+                    </div>
+                    <div className="mt-auto p-6">
+                        <button 
+                            className={`w-full py-4 rounded-full font-bold ${symptoms.length > 0 ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-400'}`}
+                            onClick={() => symptoms.length > 0 && navigate('wait')}
+                        >
+                            {symptoms.length > 0 ? `Передать ${symptoms.length} симптома врачу` : 'Выберите симптомы'}
+                        </button>
+                    </div>
+                </div>
+            );
+
+            // 3. WAIT SCREEN (H018, H019, H016)
+            const WaitScreen = () => {
+                const [counter, setCounter] = useState(0);
+                useEffect(() => {
+                    const timer = setInterval(() => setCounter(c => c + 1), 1000);
+                    return () => clearInterval(timer);
+                }, []);
+
+                return (
+                    <div className="h-full bg-blue-600 text-white flex flex-col p-8 items-center text-center">
+                        <div className="mt-12 mb-8">
+                            <div className="w-24 h-24 border-4 border-white/20 border-t-white rounded-full animate-spin mx-auto mb-4"></div>
+                            <h2 className="text-2xl font-bold mb-2">Подбираем врача</h2>
+                            <p className="text-blue-100">Обычно врачи отвечают в течение 3-7 минут</p>
+                        </div>
+
+                        {counter > 5 && (
+                            <div className="bg-white/10 p-5 rounded-3xl w-full mb-6 backdrop-blur-sm border border-white/20">
+                                <h4 className="font-bold mb-2">Пока вы ждете:</h4>
+                                <p className="text-sm text-blue-50 mb-4 text-left">💡 Совет: Измерьте температуру питомца, это поможет врачу быстрее поставить диагноз.</p>
+                                <button className="w-full bg-white text-blue-600 py-2 rounded-full text-sm font-bold">Как измерить температуру?</button>
+                            </div>
+                        )}
+
+                        {counter > 15 && (
+                            <div className="bg-orange-500 p-5 rounded-3xl w-full pulse shadow-xl border-2 border-orange-300">
+                                <h4 className="font-black text-lg mb-1">Связь в приложении стабильнее!</h4>
+                                <p className="text-xs text-orange-50 mb-4 leading-tight">Врач может ответить в приложении быстрее. Перейдите для бесшовного чата.</p>
+                                <button className="w-full bg-white text-orange-600 py-3 rounded-full font-bold shadow-sm">Открыть в приложении</button>
+                            </div>
+                        )}
+
+                        <div className="mt-auto text-blue-200 text-xs">Ваша позиция в очереди: 2</div>
+                    </div>
+                );
+            }
+
+            // 4. HISTORY / MY DOCTORS (H017)
+            const HistoryScreen = () => (
+                <div className="h-full bg-gray-50 flex flex-col">
+                    <Header title="Мои консультации" />
+                    <div className="p-4 space-y-4">
+                        <div className="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+                            <div className="flex justify-between items-start mb-3">
+                                <div className="flex gap-3">
+                                    <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-xl">👩‍⚕️</div>
+                                    <div>
+                                        <div className="font-bold">Мария Иванова</div>
+                                        <div className="text-xs text-gray-500">Терапевт • 15 янв 2026</div>
+                                    </div>
+                                </div>
+                                <div className="bg-green-100 text-green-700 text-[10px] font-bold px-2 py-1 rounded">ЗАВЕРШЕНО</div>
+                            </div>
+                            <div className="flex gap-2">
+                                <button className="flex-1 bg-blue-50 text-blue-600 text-xs font-bold py-2 rounded-lg" onClick={() => navigate('wait')}>Записаться снова</button>
+                                <button className="flex-1 border border-gray-200 text-gray-600 text-xs font-bold py-2 rounded-lg">Отчет</button>
+                            </div>
+                        </div>
+
+                        {/* H009 Post-consultation Tracker */}
+                        <div className="bg-orange-50 p-4 rounded-2xl border border-orange-100">
+                            <div className="flex gap-3">
+                                <div className="text-2xl">🩺</div>
+                                <div>
+                                    <div className="font-bold text-sm text-orange-800">Как самочувствие Арчи?</div>
+                                    <p className="text-xs text-orange-600 mt-1">Прошло 48 часов после приема. Пожалуйста, ответьте на 3 вопроса о состоянии.</p>
+                                    <button className="mt-3 bg-orange-500 text-white text-xs font-bold py-2 px-4 rounded-full">Пройти чекап</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+
+            return (
+                <div className="iphone-frame">
+                    <div className="notch"></div>
+                    <div className="screen-content">
+                        {screen === 'welcome' && <WelcomeScreen />}
+                        {screen === 'checker' && <CheckerScreen />}
+                        {screen === 'wait' && <WaitScreen />}
+                        {screen === 'consultation' && <CheckerScreen />}
+                        {screen === 'history' && <HistoryScreen />}
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PetStory Widget - Logged In</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ps-blue: #2E5BFF;
+            --ps-orange: #F5A38D;
+            --ps-dark: #222;
+            --ps-gray-bg: #F8F9FB;
+            --ps-pill-bg: #F0F2F5;
+            --ps-icon-gray: #B8C0CC;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            background-color: #E5E7EB;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .phone-container {
+            width: 375px;
+            height: 667px; /* iPhone SE / компактный размер */
+            background: white;
+            border-radius: 35px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            border: 8px solid #1a1a1a;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 22px;
+            background: #1a1a1a;
+            border-radius: 0 0 14px 14px;
+            z-index: 10;
+        }
+
+        .header {
+            padding: 30px 16px 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-circle {
+            width: 26px;
+            height: 26px;
+            border: 2px solid var(--ps-blue);
+            border-radius: 50%;
+        }
+
+        .logo-text {
+            color: var(--ps-blue);
+            font-weight: 700;
+            font-size: 20px;
+        }
+
+        .hamburger {
+            width: 26px;
+            height: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .hamburger span {
+            height: 2.5px;
+            background: var(--ps-blue);
+            border-radius: 2px;
+        }
+
+        .tabs {
+            display: flex;
+            padding: 0 12px;
+            border-bottom: 1px solid #EEE;
+        }
+
+        .tab {
+            padding: 10px 12px;
+            font-size: 13px;
+            color: #C0C4CC;
+            font-weight: 500;
+        }
+
+        .tab.active {
+            color: var(--ps-dark);
+            font-weight: 600;
+            border-bottom: 2px solid var(--ps-blue);
+            margin-bottom: -1px;
+        }
+
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 16px 16px 20px;
+            overflow: hidden;
+        }
+
+        .doctor-section {
+            text-align: center;
+        }
+
+        .title-main {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--ps-dark);
+            margin-bottom: 8px;
+        }
+
+        .subtitle-main {
+            font-size: 13px;
+            line-height: 1.35;
+            color: var(--ps-dark);
+            margin-bottom: 14px;
+        }
+
+        .pills-row {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .pill {
+            background: var(--ps-pill-bg);
+            padding: 6px 12px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .pill-icon {
+            width: 18px;
+            height: 18px;
+            background: var(--ps-icon-gray);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 9px;
+        }
+
+        .pill-full-wrap {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+
+        .pill-full {
+            background: var(--ps-pill-bg);
+            padding: 8px 16px;
+            border-radius: 18px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .speed-badge {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--ps-dark);
+            margin-bottom: 14px;
+        }
+
+        .speed-icon {
+            font-size: 14px;
+        }
+
+        .divider {
+            height: 1px;
+            background: #EEE;
+            width: 100%;
+            margin-bottom: 16px;
+        }
+
+        .btn-continue {
+            width: 100%;
+            background: var(--ps-orange);
+            color: white;
+            padding: 16px;
+            border-radius: 35px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(245, 163, 141, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+<div class="phone-container">
+    <div class="notch"></div>
+
+    <div class="header">
+        <div class="logo-wrap">
+            <div class="logo-circle"></div>
+            <div class="logo-text">petstory</div>
+        </div>
+        <div class="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active">Вход</div>
+        <div class="tab">Оплата</div>
+        <div class="tab">Консультация</div>
+        <div class="tab">Отчёт</div>
+    </div>
+
+    <div class="content-area">
+        <div class="doctor-section">
+            <h1 class="title-main">Дежурный ветеринар</h1>
+            <p class="subtitle-main">Проконсультирует при любых симптомах и составит план лечения</p>
+            
+            <div class="pills-row">
+                <div class="pill"><span class="pill-icon">📞</span> аудио</div>
+                <div class="pill"><span class="pill-icon">📹</span> видео</div>
+                <div class="pill"><span class="pill-icon">💬</span> чат</div>
+            </div>
+
+            <div class="pill-full-wrap">
+                <div class="pill-full">
+                    <span class="pill-icon">🕒</span> приём длится 20 минут
+                </div>
+            </div>
+
+            <div class="speed-badge">
+                <span class="speed-icon">⚡</span> Врач ответит в течение 5 минут
+            </div>
+
+            <div class="divider"></div>
+        </div>
+
+        <button class="btn-continue">Продолжить</button>
+    </div>
+</div>
+
+</body>
+</html>

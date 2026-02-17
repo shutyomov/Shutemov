@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetStory — Выбор формата консультации</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #1A2744;
+            --navy-light: #2A3B5C;
+            --navy-muted: #6B7A94;
+            --teal: #1A9E8F;
+            --teal-bg: #E8F7F5;
+            --warm-gray: #F7F6F4;
+            --card-bg: #FFFFFF;
+            --text-primary: #1A2744;
+            --text-secondary: #5C6A7F;
+            --text-tertiary: #8D99AE;
+            --border: #E8EBF0;
+            --shadow-card: 0 2px 12px rgba(26, 39, 68, 0.08), 0 1px 3px rgba(26, 39, 68, 0.04);
+            --shadow-card-hover: 0 4px 20px rgba(26, 39, 68, 0.12), 0 2px 6px rgba(26, 39, 68, 0.06);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --radius-pill: 20px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #EDECEA;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .phone-frame {
+            width: 375px;
+            min-height: 720px;
+            background: var(--warm-gray);
+            border-radius: 44px;
+            overflow: hidden;
+            box-shadow:
+                0 0 0 1px rgba(0,0,0,0.06),
+                0 20px 60px rgba(26, 39, 68, 0.15),
+                0 8px 24px rgba(26, 39, 68, 0.08),
+                inset 0 0 0 1px rgba(255,255,255,0.5);
+            position: relative;
+        }
+
+        /* Status bar */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 28px 0;
+            height: 50px;
+        }
+
+        .status-time {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--navy);
+            letter-spacing: -0.3px;
+        }
+
+        .status-icons {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .status-icons svg {
+            width: 16px;
+            height: 16px;
+            fill: var(--navy);
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            padding: 8px 20px 4px;
+            gap: 12px;
+        }
+
+        .back-arrow {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .back-arrow:hover {
+            background: rgba(26, 39, 68, 0.06);
+        }
+
+        .back-arrow svg {
+            width: 20px;
+            height: 20px;
+            stroke: var(--navy);
+            fill: none;
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .header-logo {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--navy);
+            letter-spacing: -0.5px;
+        }
+
+        .header-logo span {
+            color: var(--teal);
+        }
+
+        /* Content */
+        .content {
+            padding: 24px 20px 40px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.3;
+            letter-spacing: -0.5px;
+            margin-bottom: 24px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 22px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-card);
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            border: 2px solid transparent;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-card-hover);
+            transform: translateY(-1px);
+        }
+
+        .card:active {
+            transform: translateY(0);
+            box-shadow: var(--shadow-card);
+            border-color: var(--navy);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .card-1 .card-icon {
+            background: linear-gradient(135deg, #EEF0F5, #E2E6EE);
+        }
+
+        .card-2 .card-icon {
+            background: var(--teal-bg);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.3px;
+            line-height: 1.3;
+            margin-bottom: 4px;
+        }
+
+        .card-subtitle {
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            line-height: 1.45;
+            margin-top: 3px;
+        }
+
+        .card-subtitle--pills {
+            display: flex;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        .pill-inline {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--navy-muted);
+            letter-spacing: -0.1px;
+        }
+
+        /* Pills */
+        .pills {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 13px;
+            background: var(--warm-gray);
+            border-radius: var(--radius-pill);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--navy-light);
+            letter-spacing: -0.1px;
+        }
+
+        .pill-icon {
+            font-size: 14px;
+        }
+
+        /* Duration note */
+        .duration {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .duration-icon {
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .duration-icon svg {
+            width: 16px;
+            height: 16px;
+            stroke: var(--text-tertiary);
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .duration-text {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-tertiary);
+            letter-spacing: -0.1px;
+        }
+
+        /* Card 2 features */
+        .features {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .feature-check {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--teal-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .feature-check svg {
+            width: 12px;
+            height: 12px;
+            stroke: var(--teal);
+            fill: none;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .feature-check--navy {
+            background: #EEF0F5;
+        }
+
+        .feature-check--navy svg {
+            stroke: var(--navy-light);
+        }
+
+        .feature-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            letter-spacing: -0.15px;
+        }
+
+        /* Card limit note */
+        .card-limit {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-tertiary);
+            letter-spacing: -0.1px;
+        }
+
+        .card-limit-icon {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-limit-icon svg {
+            width: 16px;
+            height: 16px;
+            stroke: var(--text-tertiary);
+            fill: none;
+            stroke-width: 1.8;
+        }
+
+        /* Card arrow */
+        .card-arrow {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .card:hover .card-arrow {
+            opacity: 1;
+        }
+
+        .card-arrow svg {
+            width: 16px;
+            height: 16px;
+            stroke: var(--navy-muted);
+            fill: none;
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Animations */
+        .card {
+            animation: cardIn 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) backwards;
+        }
+
+        .card-1 { animation-delay: 0.15s; }
+        .card-2 { animation-delay: 0.28s; }
+
+        .page-title {
+            animation: fadeUp 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) backwards;
+            animation-delay: 0.05s;
+        }
+
+        @keyframes cardIn {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* NEW badge on card 2 */
+        .badge-new {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 9px;
+            background: var(--teal);
+            color: white;
+            font-size: 10.5px;
+            font-weight: 800;
+            border-radius: 6px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-left: 8px;
+            vertical-align: middle;
+            position: relative;
+            top: -1px;
+        }
+
+        /* Home indicator */
+        .home-indicator {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 134px;
+            height: 5px;
+            background: rgba(26, 39, 68, 0.18);
+            border-radius: 100px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="phone-frame">
+    <!-- Status Bar -->
+    <div class="status-bar">
+        <div class="status-time">9:41</div>
+        <div class="status-icons">
+            <svg viewBox="0 0 16 16"><path d="M1 11h2v4H1zM5 8h2v7H5zM9 5h2v10H9zM13 2h2v13h-2z"/></svg>
+            <svg viewBox="0 0 16 16"><path d="M8 3C5.5 3 3.3 4 1.6 5.6l1.4 1.4C4.5 5.6 6.1 5 8 5s3.5.6 5 1.9l1.4-1.4C12.7 4 10.5 3 8 3zm0 4c-1.5 0-2.9.6-3.9 1.6L5.5 10c.7-.7 1.5-1 2.5-1s1.8.4 2.5 1l1.4-1.4C10.9 7.6 9.5 7 8 7zm0 4c-.6 0-1.1.2-1.4.6L8 13l1.4-1.4c-.3-.4-.8-.6-1.4-.6z"/></svg>
+            <svg viewBox="0 0 20 12"><rect x="0" y="1" width="16" height="10" rx="2" ry="2" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="2" y="3" width="10" height="6" rx="1" fill="currentColor"/><path d="M17.5 4.5v3a1.5 1.5 0 000-3z" fill="currentColor"/></svg>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="back-arrow">
+            <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+        </div>
+        <div class="header-logo">Pet<span>Story</span></div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+        <h1 class="page-title">Как вы хотите получить консультацию?</h1>
+
+        <!-- Card 1: Дежурный ветеринар -->
+        <div class="card card-1">
+            <div class="card-header">
+                <div class="card-icon">🩺</div>
+                <div>
+                    <div class="card-title">Дежурный ветеринар</div>
+                    <div class="card-subtitle card-subtitle--pills">
+                        <span class="pill-inline">📞 аудио</span>
+                        <span class="pill-inline">📹 видео</span>
+                        <span class="pill-inline">💬 чат</span>
+                    </div>
+                </div>
+            </div>
+            <div class="features">
+                <div class="feature">
+                    <div class="feature-check feature-check--navy">
+                        <svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+                    </div>
+                    <div class="feature-text">Любой удобный формат связи</div>
+                </div>
+                <div class="feature">
+                    <div class="feature-check feature-check--navy">
+                        <svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+                    </div>
+                    <div class="feature-text">Прикладывайте фото и документы</div>
+                </div>
+                <div class="feature">
+                    <div class="feature-check feature-check--navy">
+                        <svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+                    </div>
+                    <div class="feature-text">Врач ответит в течение 5 минут</div>
+                </div>
+            </div>
+            <div class="card-limit">
+                <div class="card-limit-icon">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                </div>
+                <span>Приём длится 20 минут</span>
+            </div>
+            <div class="card-arrow">
+                <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+            </div>
+        </div>
+
+        <!-- Card 2: Чат с ветеринаром -->
+        <div class="card card-2">
+            <div class="card-header">
+                <div class="card-icon">💬</div>
+                <div>
+                    <div class="card-title">Чат с ветеринаром</div>
+                    <div class="card-subtitle">Переписка с врачом — как в мессенджере</div>
+                </div>
+            </div>
+            <div class="features">
+                <div class="feature">
+                    <div class="feature-check">
+                        <svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+                    </div>
+                    <div class="feature-text">Продолжайте диалог в любое время</div>
+                </div>
+                <div class="feature">
+                    <div class="feature-check">
+                        <svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+                    </div>
+                    <div class="feature-text">Прикладывайте фото и документы</div>
+                </div>
+                <div class="feature">
+                    <div class="feature-check">
+                        <svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+                    </div>
+                    <div class="feature-text">Врач ответит в течение 5 минут</div>
+                </div>
+            </div>
+            <div class="card-arrow">
+                <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Home Indicator -->
+    <div class="home-indicator"></div>
+</div>
+
+</body>
+</html>

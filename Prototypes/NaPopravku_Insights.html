@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>На Поправку — Инсайты для PetStory</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root {
+    --ink: #1a1a2e;
+    --paper: #fafafa;
+    --accent: #2563eb;
+    --accent-light: #dbeafe;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --green: #059669;
+    --green-light: #d1fae5;
+    --orange: #d97706;
+    --orange-light: #fef3c7;
+    --slide-w: 1280px;
+    --slide-h: 720px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans', -apple-system, sans-serif;
+    background: #e8e8ec;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+    color: var(--ink);
+  }
+
+  .deck {
+    position: relative;
+    width: var(--slide-w);
+    height: var(--slide-h);
+    transform-origin: center center;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    background: var(--paper);
+    border-radius: 6px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.06);
+    padding: 56px 64px 48px;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .4s ease, transform .4s ease;
+    transform: translateX(40px);
+    overflow: hidden;
+  }
+
+  .slide.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(0);
+  }
+
+  .slide.exit-left {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+
+  /* ---- SLIDE HEADER ---- */
+  .slide-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 36px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .slide-header h1 {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+  }
+
+  .slide-header .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .subtitle {
+    font-size: 15px;
+    color: var(--muted);
+    margin-top: -28px;
+    margin-bottom: 32px;
+    font-weight: 400;
+  }
+
+  /* ---- SLIDE 1 LAYOUT ---- */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 48px;
+    flex: 1;
+  }
+
+  .col-title {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+    margin-bottom: 16px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .fact-list {
+    list-style: none;
+  }
+
+  .fact-list li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 15.5px;
+    line-height: 1.55;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .fact-list li:last-child { border-bottom: none; }
+
+  .fact-list .marker {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+    margin-top: 8px;
+  }
+
+  .fact-list .highlight {
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .fact-list .tag-inline {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    background: var(--accent-light);
+    color: var(--accent);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .fact-list .tag-green {
+    background: var(--green-light);
+    color: var(--green);
+  }
+
+  /* ---- SLIDE 2 LAYOUT ---- */
+  .insights-grid {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .insight-row {
+    display: grid;
+    grid-template-columns: 1fr 24px 1.1fr;
+    align-items: center;
+    gap: 0;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 20px;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+
+  .insight-row:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,0,0,.06);
+  }
+
+  .insight-from {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .insight-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--accent-light);
+    color: var(--accent);
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .insight-text {
+    font-size: 14.5px;
+    line-height: 1.45;
+  }
+
+  .insight-text strong {
+    font-weight: 600;
+  }
+
+  .insight-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 18px;
+  }
+
+  .insight-action {
+    font-size: 14.5px;
+    line-height: 1.45;
+    color: var(--green);
+    font-weight: 500;
+  }
+
+  .insight-action .action-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    background: var(--green-light);
+    color: var(--green);
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-right: 6px;
+    font-weight: 500;
+  }
+
+  .slide-footer-note {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .slide-footer-note .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--orange);
+    animation: pulse-dot 2s infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .4; }
+  }
+
+  /* ---- NAVIGATION ---- */
+  .nav {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    z-index: 100;
+  }
+
+  .nav-btn {
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,.1);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .15s ease;
+    color: var(--ink);
+  }
+
+  .nav-btn:hover { box-shadow: 0 4px 16px rgba(0,0,0,.15); transform: scale(1.05); }
+  .nav-btn:active { transform: scale(.95); }
+  .nav-btn:disabled { opacity: .3; cursor: default; transform: none; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+
+  .nav-btn svg { width: 20px; height: 20px; }
+
+  .nav-counter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    color: var(--muted);
+    min-width: 40px;
+    text-align: center;
+  }
+
+  /* ---- BRANDING ---- */
+  .brand {
+    position: fixed;
+    top: 20px;
+    right: 28px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: #aaa;
+    z-index: 100;
+  }
+
+  /* ---- RESPONSIVE ---- */
+  @media (max-width: 1400px) {
+    .deck {
+      transform: scale(0.85);
+    }
+  }
+  @media (max-width: 1100px) {
+    .deck {
+      transform: scale(0.65);
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="brand">PetStory / Development</div>
+
+<div class="deck">
+  <!-- SLIDE 1 -->
+  <div class="slide active" id="slide-1">
+    <div class="slide-header">
+      <h1>На Поправку — ключевые факты</h1>
+      <span class="tag">napopravku.ru</span>
+    </div>
+    <div class="subtitle">Встреча 13.02.2026&ensp;·&ensp;Мария (На Поправку) + Никита (PetStory)&ensp;·&ensp;30 мин</div>
+
+    <div class="two-col">
+      <!-- LEFT -->
+      <div>
+        <div class="col-title">О компании</div>
+        <ul class="fact-list">
+          <li><span class="marker"></span><span>На рынке <strong>10+ лет</strong> — один из старейших health-агрегаторов РФ</span></li>
+          <li><span class="marker"></span><span><strong>140 врачей</strong> в штате, 70-80 в смене одновременно</span></li>
+          <li><span class="marker"></span><span>Своя <strong>IT-разработка</strong> + медицинская лицензия</span></li>
+          <li><span class="marker"></span><span>Два продукта: <span class="tag-inline">агрегатор записей</span> + <span class="tag-inline">телемед</span></span></li>
+        </ul>
+      </div>
+
+      <!-- RIGHT -->
+      <div>
+        <div class="col-title">Как работает</div>
+        <ul class="fact-list">
+          <li><span class="marker"></span><span><strong>Агрегатор записи</strong> в клиники (веб) — <span class="highlight">основной доход</span></span></li>
+          <li><span class="marker"></span><span><strong>Телемедицина</strong> (приложение) — подписка: месяц / 3 мес / год <span class="tag-inline">7-10К ₽/год</span></span></li>
+          <li><span class="marker"></span><span><strong>Асинхронный чат</strong> — врач ведёт 4-6 пациентов параллельно</span></li>
+          <li><span class="marker"></span><span>Врачи на <strong>почасовой оплате</strong> (не per-consultation)</span></li>
+          <li><span class="marker"></span><span><strong>AI собирает анамнез</strong> перед консультацией + подсказки врачу</span></li>
+          <li><span class="marker"></span><span>Подписка <span class="tag-green tag-inline">окупает ФОТ + маркетинг</span></span></li>
+          <li><span class="marker"></span><span>Фича <strong>«Любимый доктор»</strong> — возврат к тому же врачу</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2 -->
+  <div class="slide" id="slide-2">
+    <div class="slide-header">
+      <h1>Инсайты для PetStory</h1>
+      <span class="tag">что берём себе</span>
+    </div>
+
+    <div class="insights-grid">
+      <div class="insight-row">
+        <div class="insight-from">
+          <span class="insight-num">1</span>
+          <span class="insight-text"><strong>«Любимый доктор»</strong> уже работает у конкурента</span>
+        </div>
+        <div class="insight-arrow">→</div>
+        <div class="insight-action"><span class="action-tag">H017</span> Ускорить запуск «Мой врач» — гипотеза подтверждена</div>
+      </div>
+
+      <div class="insight-row">
+        <div class="insight-from">
+          <span class="insight-num">2</span>
+          <span class="insight-text"><strong>Подписка</strong> окупает ФОТ + маркетинг</span>
+        </div>
+        <div class="insight-arrow">→</div>
+        <div class="insight-action"><span class="action-tag">P0</span> Запуск PetStory Plus / Premium — subscription = самоокупаемый продукт</div>
+      </div>
+
+      <div class="insight-row">
+        <div class="insight-from">
+          <span class="insight-num">3</span>
+          <span class="insight-text"><strong>AI</strong> собирает анамнез до консультации</span>
+        </div>
+        <div class="insight-arrow">→</div>
+        <div class="insight-action"><span class="action-tag">H001</span> Улучшить Symptom Checker — врач быстрее, больше пациентов, выше маржа</div>
+      </div>
+
+      <div class="insight-row">
+        <div class="insight-from">
+          <span class="insight-num">4</span>
+          <span class="insight-text"><strong>Асинхронный чат</strong> — врач ведёт 4-6 пациентов</span>
+        </div>
+        <div class="insight-arrow">→</div>
+        <div class="insight-action"><span class="action-tag">Идея</span> Бюджетный тариф с чатом — расширить воронку дешёвым форматом</div>
+      </div>
+
+      <div class="insight-row">
+        <div class="insight-from">
+          <span class="insight-num">5</span>
+          <span class="insight-text"><strong>Записи в клиники</strong> &gt; подписка по выручке</span>
+        </div>
+        <div class="insight-arrow">→</div>
+        <div class="insight-action"><span class="action-tag">Идея</span> Агрегатор записи в ветклиники — новый revenue stream</div>
+      </div>
+    </div>
+
+    <div class="slide-footer-note">
+      <span class="dot"></span>
+      <span>Партнёрство: промокод для 100 пользователей На Поправку → PetStory (в работе)</span>
+    </div>
+  </div>
+</div>
+
+<!-- NAVIGATION -->
+<div class="nav">
+  <button class="nav-btn" id="prev" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>
+  <span class="nav-counter" id="counter">1 / 2</span>
+  <button class="nav-btn" id="next">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+  </button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const prevBtn = document.getElementById('prev');
+  const nextBtn = document.getElementById('next');
+  const counter = document.getElementById('counter');
+  let current = 0;
+  const total = slides.length;
+
+  function go(idx) {
+    if (idx < 0 || idx >= total) return;
+    const dir = idx > current ? 1 : -1;
+    slides[current].classList.remove('active');
+    slides[current].classList.add(dir > 0 ? 'exit-left' : '');
+    current = idx;
+    slides[current].classList.remove('exit-left');
+    slides[current].classList.add('active');
+    counter.textContent = `${current + 1} / ${total}`;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+    setTimeout(() => {
+      slides.forEach(s => s.classList.remove('exit-left'));
+    }, 500);
+  }
+
+  prevBtn.addEventListener('click', () => go(current - 1));
+  nextBtn.addEventListener('click', () => go(current + 1));
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') go(current + 1);
+    if (e.key === 'ArrowLeft') go(current - 1);
+  });
+
+  // Click anywhere on slide to advance
+  document.querySelector('.deck').addEventListener('click', e => {
+    if (e.target.closest('.nav')) return;
+    const rect = document.querySelector('.deck').getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    if (x > rect.width / 2) go(current + 1);
+    else go(current - 1);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PetStory — Дежурный ветеринар Mockup</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #F5F5F7;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+        }
+
+        .phone-frame {
+            width: 390px;
+            height: 844px;
+            background: #FFFFFF;
+            border-radius: 44px;
+            overflow: hidden;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.15);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 24px 10px;
+            background: #fff;
+        }
+
+        .status-time {
+            font-size: 15px;
+            font-weight: 600;
+            color: #000;
+        }
+
+        .status-icons {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .status-icons svg {
+            height: 12px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 0 16px;
+            overflow-y: auto;
+            padding-bottom: 20px;
+        }
+
+        .screen-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1A1A1A;
+            margin: 20px 0;
+            line-height: 1.2;
+        }
+
+        /* Duty Vet Card (HYPOTHESIS H029) */
+        .duty-vet-card {
+            background: #F0F4FF;
+            border-radius: 24px;
+            padding: 20px;
+            display: flex;
+            gap: 16px;
+            position: relative;
+            margin-bottom: 32px;
+            box-shadow: 0 4px 12px rgba(91, 127, 255, 0.1);
+            border: 1px solid rgba(91, 127, 255, 0.1);
+        }
+
+        .vet-photo-container {
+            width: 100px;
+            height: 120px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #fff;
+            flex-shrink: 0;
+        }
+
+        /* Using the original photo with CSS cropping */
+        .vet-photo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: 10% 23%; /* Adjusted to focus on the vet's face from the original image */
+            transform: scale(3.5); /* Zoom in on the face */
+        }
+
+        .vet-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .vet-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1A1A1A;
+            margin-bottom: 4px;
+        }
+
+        .vet-subtitle {
+            font-size: 14px;
+            color: #5B7FFF; /* Highlighted color */
+            font-weight: 500;
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+
+        .start-btn {
+            background: #5B7FFF;
+            color: #fff;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            align-self: flex-start;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .start-btn:active {
+            background: #3B5BDB;
+            transform: scale(0.96);
+        }
+
+        /* Badge for "Online" or "5 min" */
+        .speed-badge {
+            position: absolute;
+            top: -10px;
+            right: 20px;
+            background: #22C55E;
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(34, 197, 94, 0.3);
+        }
+
+        /* Specialist Grid Section */
+        .section-header {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1A1A1A;
+            margin-bottom: 8px;
+        }
+
+        .section-desc {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .specialist-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .spec-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border: 1px solid #F0F0F0;
+        }
+
+        .spec-icon {
+            width: 32px;
+            height: 32px;
+            background: #F0F4FF;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: #5B7FFF;
+        }
+
+        .spec-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .spec-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1A1A1A;
+        }
+
+        .spec-desc {
+            font-size: 11px;
+            color: #888;
+        }
+
+        /* Bottom Tab Bar */
+        .tab-bar {
+            background: #fff;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0 28px;
+            border-top: 1px solid #F0F0F0;
+        }
+
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #999;
+        }
+
+        .tab-item.active {
+            color: #5B7FFF;
+        }
+
+        .tab-icon {
+            font-size: 22px;
+        }
+
+        .tab-text {
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        .home-indicator {
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 134px;
+            height: 5px;
+            background: #1A1A1A;
+            border-radius: 3px;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <span class="status-time">10:52</span>
+            <div class="status-icons">
+                <svg viewBox="0 0 18 12" fill="currentColor" width="18"><path d="M1 4.5C1 3.67 1.67 3 2.5 3h1C4.33 3 5 3.67 5 4.5v5c0 .83-.67 1.5-1.5 1.5h-1C1.67 11 1 10.33 1 9.5v-5zm5-2C6 1.67 6.67 1 7.5 1h1C9.33 1 10 1.67 10 2.5v7c0 .83-.67 1.5-1.5 1.5h-1C6.67 11 6 10.33 6 9.5v-7zm5 3c0-.83.67-1.5 1.5-1.5h1c.83 0 1.5.67 1.5 1.5v4c0 .83-.67 1.5-1.5 1.5h-1c-.83 0-1.5-.67-1.5-1.5v-4z"/></svg>
+                <svg viewBox="0 0 25 12" fill="currentColor" width="25"><rect x="0" y="1" width="21" height="10" rx="2.5" stroke="currentColor" stroke-width="1" fill="none"/><rect x="22" y="4" width="2" height="4" rx="0.5"/><rect x="2" y="3" width="17" height="6" rx="1" fill="#000"/></svg>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <h1 class="screen-title">Онлайн-консультации<br>с ветеринарами</h1>
+
+            <!-- Duty Vet Card (HYPOTHESIS H029) -->
+            <div class="duty-vet-card">
+                <div class="speed-badge">Ответ ~5 мин</div>
+                <div class="vet-photo-container">
+                    <!-- Referencing the original photo provided by the user -->
+                    <img src="../../photo_2026-01-27_12-00-54.jpg" alt="Ветеринар" class="vet-photo-img">
+                </div>
+                <div class="vet-info">
+                    <div class="vet-title">Дежурный ветеринар</div>
+                    <div class="vet-subtitle">Ответит в течении 5 минут.</div>
+                    <button class="start-btn">Начать</button>
+                </div>
+            </div>
+
+            <div class="section-header">Консультации по записи</div>
+            <p class="section-desc">Запланируйте онлайн-консультацию с нужным специалистом в удобное для вас время</p>
+
+            <div class="specialist-grid">
+                <div class="spec-card">
+                    <div class="spec-icon">🩺</div>
+                    <div class="spec-info">
+                        <div class="spec-name">Терапевт</div>
+                        <div class="spec-desc">Общие заболевания</div>
+                    </div>
+                </div>
+                <div class="spec-card">
+                    <div class="spec-icon">🍎</div>
+                    <div class="spec-info">
+                        <div class="spec-name">Диетолог</div>
+                        <div class="spec-desc">Проблемы ЖКТ</div>
+                    </div>
+                </div>
+                <div class="spec-card">
+                    <div class="spec-icon">🧴</div>
+                    <div class="spec-info">
+                        <div class="spec-name">Дерматолог</div>
+                        <div class="spec-desc">Кожные заболевания</div>
+                    </div>
+                </div>
+                <div class="spec-card">
+                    <div class="spec-icon">⚡</div>
+                    <div class="spec-info">
+                        <div class="spec-name">Зоопсихолог</div>
+                        <div class="spec-desc">Коррекция поведения</div>
+                    </div>
+                </div>
+                <div class="spec-card">
+                    <div class="spec-icon">🦴</div>
+                    <div class="spec-info">
+                        <div class="spec-name">Хирург</div>
+                        <div class="spec-desc">Расшифровка рентгена</div>
+                    </div>
+                </div>
+                <div class="spec-card">
+                    <div class="spec-icon">👁️</div>
+                    <div class="spec-info">
+                        <div class="spec-name">Офтальмолог</div>
+                        <div class="spec-desc">Проблемы с глазами</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Bar -->
+        <div class="tab-bar">
+            <div class="tab-item">
+                <span class="tab-icon">🏠</span>
+                <span class="tab-text">Главная</span>
+            </div>
+            <div class="tab-item active">
+                <span class="tab-icon">💬</span>
+                <span class="tab-text">Консультации</span>
+            </div>
+            <div class="tab-item">
+                <span class="tab-icon">⚙️</span>
+                <span class="tab-text">Сервисы</span>
+            </div>
+            <div class="tab-item">
+                <span class="tab-icon">🎁</span>
+                <span class="tab-text">Акции</span>
+            </div>
+            <div class="tab-item">
+                <span class="tab-icon">👤</span>
+                <span class="tab-text">Профиль</span>
+            </div>
+        </div>
+
+        <div class="home-indicator"></div>
+    </div>
+</body>
+</html>

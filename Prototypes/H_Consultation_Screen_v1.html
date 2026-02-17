@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetStory — Консультации (Прототип)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #F5F5F7;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+        }
+
+        .phone-frame {
+            width: 375px;
+            height: 812px;
+            background: #FFFFFF;
+            border-radius: 40px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            position: relative;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            height: 47px;
+            padding: 14px 24px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #FFFFFF;
+        }
+
+        .status-time {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .status-icons {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .status-icons svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 16px 16px;
+            background: #FFFFFF;
+        }
+
+        .back-btn {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4A90E2;
+            cursor: pointer;
+        }
+
+        .pet-avatar-header {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #E8F4FD 0%, #D6ECFB 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .pet-avatar-header svg {
+            width: 50px;
+            height: 50px;
+            fill: #8BB8E8;
+        }
+
+        .camera-btn {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #FFF5F0;
+            border-radius: 12px;
+            color: #FF7F50;
+            cursor: pointer;
+        }
+
+        /* Content */
+        .content {
+            flex: 1;
+            background: #F5F7FA;
+            border-radius: 24px 24px 0 0;
+            padding: 20px 16px;
+            overflow-y: auto;
+            height: calc(100% - 47px - 100px - 83px);
+        }
+
+        /* Pet Info Card */
+        .pet-info-card {
+            background: #FFFFFF;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .pet-name-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .pet-name {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1A1A2E;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pet-gender {
+            color: #4A90E2;
+            font-size: 20px;
+        }
+
+        .edit-btn {
+            width: 36px;
+            height: 36px;
+            background: #FFF5F0;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .pet-details {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .pet-detail {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #6B7280;
+            font-size: 14px;
+        }
+
+        .pet-detail-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Action Cards */
+        .action-card {
+            background: #FFFFFF;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            position: relative;
+        }
+
+        .action-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .action-card:active {
+            transform: scale(0.98);
+        }
+
+        .action-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .action-icon.vet {
+            background: linear-gradient(135deg, #E8F4FD 0%, #D6ECFB 100%);
+        }
+
+        .action-icon.calendar {
+            background: linear-gradient(135deg, #FFF0E6 0%, #FFE4D6 100%);
+        }
+
+        .action-icon svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .action-content {
+            flex: 1;
+        }
+
+        .action-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1A1A2E;
+            margin-bottom: 4px;
+        }
+
+        .action-subtitle {
+            font-size: 13px;
+            color: #9CA3AF;
+        }
+
+        .action-arrow {
+            color: #D1D5DB;
+        }
+
+        .badge {
+            position: absolute;
+            top: 12px;
+            right: 40px;
+            background: #FF6B6B;
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px 16px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab.active {
+            background: #4A90E2;
+            color: white;
+        }
+
+        .tab:not(.active) {
+            background: #FFFFFF;
+            color: #6B7280;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        /* CTA Button */
+        .cta-button {
+            width: 100%;
+            padding: 18px 24px;
+            background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%);
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 14px rgba(74, 144, 226, 0.4);
+            margin-bottom: 12px;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.5);
+        }
+
+        .cta-button:active {
+            transform: scale(0.98);
+        }
+
+        /* Social Proof */
+        .social-proof {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #6B7280;
+            margin-bottom: 16px;
+        }
+
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            background: #34C759;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Illustration */
+        .illustration {
+            display: flex;
+            justify-content: center;
+            opacity: 0.9;
+        }
+
+        .illustration img {
+            width: 160px;
+            height: auto;
+        }
+
+        .illustration svg {
+            width: 140px;
+            height: 100px;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 83px;
+            background: #FFFFFF;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            padding-top: 12px;
+            border-top: 1px solid #F0F0F0;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+
+        .nav-item svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .nav-item span {
+            font-size: 10px;
+            color: #9CA3AF;
+        }
+
+        .nav-item.active svg {
+            color: #4A90E2;
+        }
+
+        .nav-item.active span {
+            color: #4A90E2;
+        }
+
+        /* Labels */
+        .version-label {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            background: #1A1A2E;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="version-label">Прототип v1.0</div>
+
+    <div class="phone-frame">
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <span class="status-time">11:52</span>
+            <div class="status-icons">
+                <svg viewBox="0 0 18 18" fill="currentColor">
+                    <path d="M1 7h2v7H1V7zm4-2h2v9H5V5zm4-3h2v12H9V2zm4 5h2v7h-2V7z"/>
+                </svg>
+                <svg viewBox="0 0 18 18" fill="currentColor">
+                    <path d="M9 3C5.5 3 2.4 4.9 1 8c1.4 3.1 4.5 5 8 5s6.6-1.9 8-5c-1.4-3.1-4.5-5-8-5zm0 8c-1.7 0-3-1.3-3-3s1.3-3 3-3 3 1.3 3 3-1.3 3-3 3z"/>
+                </svg>
+                <span style="font-size: 12px; font-weight: 600;">25%</span>
+            </div>
+        </div>
+
+        <!-- Header -->
+        <div class="header">
+            <div class="back-btn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M15 18l-6-6 6-6"/>
+                </svg>
+            </div>
+            <div class="pet-avatar-header">
+                <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="32" cy="48" rx="16" ry="8" fill="#8BB8E8" opacity="0.3"/>
+                    <path d="M20 28c-4-8 0-16 4-18s8 2 8 2 4-4 8-2 8 10 4 18c-2 4-6 10-12 10s-10-6-12-10z" fill="#8BB8E8"/>
+                    <circle cx="26" cy="26" r="2" fill="#1A1A2E"/>
+                    <circle cx="38" cy="26" r="2" fill="#1A1A2E"/>
+                    <ellipse cx="32" cy="30" rx="3" ry="2" fill="#6B98D1"/>
+                    <path d="M12 18c-2-6 2-10 6-10s4 4 4 4" stroke="#8BB8E8" stroke-width="4" stroke-linecap="round" fill="none"/>
+                    <path d="M52 18c2-6-2-10-6-10s-4 4-4 4" stroke="#8BB8E8" stroke-width="4" stroke-linecap="round" fill="none"/>
+                </svg>
+            </div>
+            <div class="camera-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                    <circle cx="12" cy="13" r="4"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <!-- Pet Info Card -->
+            <div class="pet-info-card">
+                <div class="pet-name-row">
+                    <div class="pet-name">
+                        Тест
+                        <span class="pet-gender">♂</span>
+                    </div>
+                    <div class="edit-btn">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF7F50" stroke-width="2">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="pet-details">
+                    <div class="pet-detail">
+                        <span class="pet-detail-icon">🐾</span>
+                        <span>Пёс</span>
+                    </div>
+                    <div class="pet-detail">
+                        <span class="pet-detail-icon">🎂</span>
+                        <span>1 год</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Card 1: Ветеринар онлайн -->
+            <div class="action-card">
+                <div class="action-icon vet">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#4A90E2" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                        <path d="M12 11v4M10 13h4" stroke="#4A90E2" stroke-width="1.5"/>
+                    </svg>
+                </div>
+                <div class="action-content">
+                    <div class="action-title">Ветеринар онлайн</div>
+                    <div class="action-subtitle">Прямо сейчас или по записи</div>
+                </div>
+                <div class="action-arrow">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 18l6-6-6-6"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Action Card 2: Календарь питомца -->
+            <div class="action-card">
+                <div class="action-icon calendar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#FF7F50" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                        <line x1="16" y1="2" x2="16" y2="6"/>
+                        <line x1="8" y1="2" x2="8" y2="6"/>
+                        <line x1="3" y1="10" x2="21" y2="10"/>
+                        <circle cx="12" cy="16" r="2" fill="#FF7F50"/>
+                    </svg>
+                </div>
+                <div class="action-content">
+                    <div class="action-title">Календарь питомца</div>
+                    <div class="action-subtitle">Прививки, обработки, осмотры</div>
+                </div>
+                <span class="badge">3</span>
+                <div class="action-arrow">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 18l6-6-6-6"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <div class="tab active">Консультации</div>
+                <div class="tab">Медкарта</div>
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state">
+                <!-- CTA Button -->
+                <button class="cta-button">
+                    Записаться на консультацию
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </button>
+
+                <!-- Social Proof -->
+                <div class="social-proof">
+                    <span class="online-dot"></span>
+                    <span>12 врачей онлайн</span>
+                </div>
+
+                <!-- Illustration -->
+                <div class="illustration">
+                    <svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Pillow/Bed -->
+                        <ellipse cx="100" cy="120" rx="80" ry="15" fill="#E8EEF4"/>
+                        <path d="M30 110 Q100 90 170 110 Q170 130 100 135 Q30 130 30 110" fill="#D6E4F0"/>
+
+                        <!-- Cat Body -->
+                        <ellipse cx="100" cy="95" rx="45" ry="25" fill="#B8C9D9"/>
+
+                        <!-- Cat Head -->
+                        <circle cx="140" cy="85" r="20" fill="#B8C9D9"/>
+
+                        <!-- Cat Ears -->
+                        <path d="M128 68 L125 55 L135 65 Z" fill="#B8C9D9"/>
+                        <path d="M152 68 L155 55 L145 65 Z" fill="#B8C9D9"/>
+                        <path d="M129 68 L127 58 L134 66 Z" fill="#A0B5C9"/>
+                        <path d="M151 68 L153 58 L146 66 Z" fill="#A0B5C9"/>
+
+                        <!-- Cat Face -->
+                        <ellipse cx="135" cy="88" rx="2" ry="1" fill="#6B7280"/>
+                        <ellipse cx="145" cy="88" rx="2" ry="1" fill="#6B7280"/>
+                        <ellipse cx="140" cy="92" rx="3" ry="2" fill="#9CA3AF"/>
+
+                        <!-- Cat Tail -->
+                        <path d="M55 90 Q35 70 45 55" stroke="#B8C9D9" stroke-width="8" fill="none" stroke-linecap="round"/>
+
+                        <!-- Cat Paws -->
+                        <ellipse cx="75" cy="110" rx="8" ry="5" fill="#A0B5C9"/>
+                        <ellipse cx="125" cy="110" rx="8" ry="5" fill="#A0B5C9"/>
+
+                        <!-- Stripes on body -->
+                        <path d="M80 85 Q85 95 80 105" stroke="#A0B5C9" stroke-width="3" fill="none"/>
+                        <path d="M95 82 Q100 95 95 108" stroke="#A0B5C9" stroke-width="3" fill="none"/>
+                        <path d="M110 82 Q115 95 110 108" stroke="#A0B5C9" stroke-width="3" fill="none"/>
+
+                        <!-- Zzz -->
+                        <text x="160" y="60" font-family="Inter, sans-serif" font-size="14" fill="#9CA3AF" font-weight="600">z</text>
+                        <text x="170" y="50" font-family="Inter, sans-serif" font-size="12" fill="#B8C9D9" font-weight="600">z</text>
+                        <text x="178" y="42" font-family="Inter, sans-serif" font-size="10" fill="#D1D5DB" font-weight="600">z</text>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    <polyline points="9 22 9 12 15 12 15 22"/>
+                </svg>
+                <span>Главная</span>
+            </div>
+            <div class="nav-item active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#4A90E2" stroke-width="2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+                <span>Консультации</span>
+            </div>
+            <div class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7"/>
+                    <rect x="14" y="3" width="7" height="7"/>
+                    <rect x="14" y="14" width="7" height="7"/>
+                    <rect x="3" y="14" width="7" height="7"/>
+                </svg>
+                <span>Сервисы</span>
+            </div>
+            <div class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                    <line x1="9" y1="9" x2="9.01" y2="9"/>
+                    <line x1="15" y1="9" x2="15.01" y2="9"/>
+                </svg>
+                <span>Акции</span>
+            </div>
+            <div class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+                <span>Профиль</span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

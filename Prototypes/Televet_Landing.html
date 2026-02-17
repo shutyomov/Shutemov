@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ветеринар Онлайн — PetStory</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sage: #8BA888;
+            --sage-light: #A8C5A5;
+            --sage-dark: #6B8A68;
+            --cream: #FDF8F0;
+            --cream-dark: #F5EDE0;
+            --warm: #E8B87D;
+            --warm-light: #F0D4A8;
+            --warm-dark: #D49A54;
+            --coral: #E07A5F;
+            --text-dark: #2C3E2D;
+            --text-mid: #546B55;
+            --text-light: #7A8E7B;
+            --white: #FFFFFF;
+            --shadow-soft: 0 4px 24px rgba(44, 62, 45, 0.08);
+            --shadow-medium: 0 8px 40px rgba(44, 62, 45, 0.12);
+            --shadow-strong: 0 16px 64px rgba(44, 62, 45, 0.16);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --radius-lg: 24px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: 'Source Sans 3', -apple-system, sans-serif;
+            color: var(--text-dark);
+            background: var(--cream);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Playfair Display', Georgia, serif;
+            line-height: 1.2;
+        }
+
+        /* ── Grain overlay ── */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* ── Navigation ── */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .nav.scrolled {
+            background: rgba(253, 248, 240, 0.92);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 1px 0 rgba(44, 62, 45, 0.06);
+            padding: 12px 40px;
+        }
+
+        .nav-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--sage-dark);
+            text-decoration: none;
+            letter-spacing: -0.02em;
+        }
+
+        .nav-logo span {
+            color: var(--warm);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-mid);
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+            letter-spacing: 0.02em;
+        }
+
+        .nav-links a:hover {
+            color: var(--sage-dark);
+        }
+
+        .nav-cta {
+            background: var(--sage);
+            color: var(--white) !important;
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-weight: 600 !important;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        }
+
+        .nav-cta:hover {
+            background: var(--sage-dark) !important;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(107, 138, 104, 0.3);
+        }
+
+        /* ── Hero ── */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 120px 40px 80px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: -20%;
+            right: -10%;
+            width: 70%;
+            height: 140%;
+            background: radial-gradient(ellipse at center, rgba(139, 168, 136, 0.15) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-blob {
+            position: absolute;
+            bottom: -5%;
+            left: -5%;
+            width: 40%;
+            height: 60%;
+            background: radial-gradient(ellipse at center, rgba(232, 184, 125, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-paw {
+            position: absolute;
+            font-size: 180px;
+            opacity: 0.04;
+            color: var(--sage-dark);
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .hero-paw:nth-child(1) { top: 15%; right: 8%; animation-delay: 0s; }
+        .hero-paw:nth-child(2) { bottom: 20%; right: 25%; font-size: 120px; animation-delay: 2s; }
+        .hero-paw:nth-child(3) { top: 40%; right: 40%; font-size: 80px; animation-delay: 4s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        .hero-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 80px;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-text {
+            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(139, 168, 136, 0.12);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--sage-dark);
+            margin-bottom: 24px;
+            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+        }
+
+        .hero-badge .dot {
+            width: 8px;
+            height: 8px;
+            background: #4CAF50;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.3); }
+        }
+
+        .hero h1 {
+            font-size: clamp(2.4rem, 4.5vw, 3.6rem);
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            letter-spacing: -0.02em;
+            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+        }
+
+        .hero h1 em {
+            color: var(--sage-dark);
+            font-style: italic;
+        }
+
+        .hero-sub {
+            font-size: 1.15rem;
+            color: var(--text-mid);
+            line-height: 1.7;
+            margin-bottom: 36px;
+            max-width: 520px;
+            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--sage);
+            color: var(--white);
+            padding: 16px 36px;
+            border-radius: 50px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 20px rgba(107, 138, 104, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: var(--sage-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(107, 138, 104, 0.35);
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-mid);
+            font-weight: 500;
+            text-decoration: none;
+            font-size: 0.95rem;
+            padding: 16px 24px;
+            border-radius: 50px;
+            transition: all 0.3s;
+            border: 1.5px solid rgba(44, 62, 45, 0.12);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--sage);
+            color: var(--sage-dark);
+            background: rgba(139, 168, 136, 0.06);
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 40px;
+            margin-top: 48px;
+            padding-top: 32px;
+            border-top: 1px solid rgba(44, 62, 45, 0.08);
+            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+        }
+
+        .hero-stat {
+            text-align: left;
+        }
+
+        .hero-stat-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--sage-dark);
+        }
+
+        .hero-stat-label {
+            font-size: 0.82rem;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+
+        /* Hero visual */
+        .hero-visual {
+            position: relative;
+            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+        }
+
+        .hero-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 40px 32px;
+            box-shadow: var(--shadow-strong);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--sage), var(--warm));
+        }
+
+        .hero-card-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .hero-card-avatar {
+            width: 52px;
+            height: 52px;
+            background: linear-gradient(135deg, var(--sage-light), var(--sage));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+
+        .hero-card-doc {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .hero-card-spec {
+            font-size: 0.82rem;
+            color: var(--text-light);
+        }
+
+        .hero-card-online {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            color: #4CAF50;
+            font-weight: 600;
+        }
+
+        .hero-card-online .dot {
+            width: 7px;
+            height: 7px;
+            background: #4CAF50;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .hero-chat {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .chat-msg {
+            max-width: 85%;
+            padding: 14px 18px;
+            border-radius: 18px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            animation: chatAppear 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        .chat-msg:nth-child(1) { animation-delay: 0.8s; }
+        .chat-msg:nth-child(2) { animation-delay: 1.4s; }
+        .chat-msg:nth-child(3) { animation-delay: 2.0s; }
+        .chat-msg:nth-child(4) { animation-delay: 2.6s; }
+
+        @keyframes chatAppear {
+            from { opacity: 0; transform: translateY(10px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .chat-user {
+            align-self: flex-end;
+            background: var(--sage);
+            color: var(--white);
+            border-bottom-right-radius: 6px;
+        }
+
+        .chat-doc {
+            align-self: flex-start;
+            background: var(--cream-dark);
+            color: var(--text-dark);
+            border-bottom-left-radius: 6px;
+        }
+
+        .hero-card-footer {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(44, 62, 45, 0.06);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hero-card-input {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: 50px;
+            border: 1.5px solid rgba(44, 62, 45, 0.1);
+            font-size: 0.85rem;
+            color: var(--text-light);
+            background: var(--cream);
+        }
+
+        .hero-card-send {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--sage);
+            border: none;
+            color: var(--white);
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Floating card */
+        .float-card {
+            position: absolute;
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 14px 18px;
+            box-shadow: var(--shadow-medium);
+            font-size: 0.82rem;
+            animation: floatCard 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        .float-card-nps {
+            top: -20px;
+            right: -30px;
+            animation-delay: 1.5s;
+        }
+
+        .float-card-time {
+            bottom: 40px;
+            left: -40px;
+            animation-delay: 1.8s;
+        }
+
+        @keyframes floatCard {
+            from { opacity: 0; transform: translateY(20px) scale(0.9); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .float-card-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--sage-dark);
+        }
+
+        .float-card-label {
+            color: var(--text-light);
+            font-size: 0.75rem;
+        }
+
+        /* ── Section shared ── */
+        section {
+            padding: 100px 40px;
+        }
+
+        .section-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-label {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--sage);
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            font-size: clamp(1.8rem, 3vw, 2.6rem);
+            color: var(--text-dark);
+            margin-bottom: 16px;
+            letter-spacing: -0.02em;
+        }
+
+        .section-subtitle {
+            font-size: 1.05rem;
+            color: var(--text-mid);
+            max-width: 560px;
+            line-height: 1.7;
+        }
+
+        .section-header {
+            margin-bottom: 64px;
+        }
+
+        .section-header.centered {
+            text-align: center;
+        }
+
+        .section-header.centered .section-subtitle {
+            margin: 0 auto;
+        }
+
+        /* ── How it works ── */
+        .how-it-works {
+            background: var(--white);
+            position: relative;
+        }
+
+        .how-it-works::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(44, 62, 45, 0.08), transparent);
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            position: relative;
+        }
+
+        .steps-grid::before {
+            content: '';
+            position: absolute;
+            top: 48px;
+            left: 15%;
+            right: 15%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--sage-light), var(--warm-light), var(--sage-light));
+            opacity: 0.4;
+        }
+
+        .step {
+            text-align: center;
+            position: relative;
+        }
+
+        .step-number {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            font-size: 2.2rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .step:nth-child(1) .step-number {
+            background: linear-gradient(135deg, rgba(139, 168, 136, 0.12), rgba(139, 168, 136, 0.04));
+        }
+
+        .step:nth-child(2) .step-number {
+            background: linear-gradient(135deg, rgba(232, 184, 125, 0.15), rgba(232, 184, 125, 0.04));
+        }
+
+        .step:nth-child(3) .step-number {
+            background: linear-gradient(135deg, rgba(224, 122, 95, 0.12), rgba(224, 122, 95, 0.04));
+        }
+
+        .step-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: var(--text-dark);
+        }
+
+        .step-desc {
+            font-size: 0.92rem;
+            color: var(--text-mid);
+            line-height: 1.6;
+            max-width: 280px;
+            margin: 0 auto;
+        }
+
+        .step-time {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 14px;
+            padding: 6px 14px;
+            background: rgba(139, 168, 136, 0.08);
+            border-radius: 50px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--sage-dark);
+        }
+
+        /* ── Why choose ── */
+        .why-choose {
+            position: relative;
+        }
+
+        .why-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .why-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 32px 28px;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid rgba(44, 62, 45, 0.04);
+        }
+
+        .why-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .why-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+
+        .why-card:nth-child(1) .why-icon { background: rgba(139, 168, 136, 0.12); }
+        .why-card:nth-child(2) .why-icon { background: rgba(232, 184, 125, 0.15); }
+        .why-card:nth-child(3) .why-icon { background: rgba(224, 122, 95, 0.12); }
+        .why-card:nth-child(4) .why-icon { background: rgba(139, 168, 136, 0.12); }
+        .why-card:nth-child(5) .why-icon { background: rgba(232, 184, 125, 0.15); }
+        .why-card:nth-child(6) .why-icon { background: rgba(224, 122, 95, 0.12); }
+
+        .why-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+
+        .why-card p {
+            font-size: 0.9rem;
+            color: var(--text-mid);
+            line-height: 1.6;
+        }
+
+        /* ── Specialists ── */
+        .specialists {
+            background: var(--white);
+        }
+
+        .spec-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .spec-card {
+            background: var(--cream);
+            border-radius: var(--radius);
+            padding: 32px 24px;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .spec-card::before {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 3px;
+            background: var(--sage);
+            transform: scaleX(0);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .spec-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .spec-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .spec-emoji {
+            font-size: 2.8rem;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .spec-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+
+        .spec-card p {
+            font-size: 0.85rem;
+            color: var(--text-mid);
+            line-height: 1.5;
+        }
+
+        .spec-count {
+            display: inline-block;
+            margin-top: 14px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--sage-dark);
+            background: rgba(139, 168, 136, 0.1);
+            padding: 4px 12px;
+            border-radius: 50px;
+        }
+
+        /* ── Problems ── */
+        .problems {
+            position: relative;
+        }
+
+        .problems-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: start;
+        }
+
+        .problem-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .problem-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 20px 24px;
+            background: var(--white);
+            border-radius: var(--radius-sm);
+            transition: all 0.3s;
+            cursor: default;
+        }
+
+        .problem-item:hover {
+            transform: translateX(6px);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .problem-icon {
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            border-radius: 12px;
+            background: rgba(139, 168, 136, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .problem-item h4 {
+            font-family: 'Source Sans 3', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .problem-item p {
+            font-size: 0.83rem;
+            color: var(--text-light);
+        }
+
+        .problems-cta {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            box-shadow: var(--shadow-soft);
+            position: sticky;
+            top: 120px;
+        }
+
+        .problems-cta h3 {
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+        }
+
+        .problems-cta p {
+            color: var(--text-mid);
+            margin-bottom: 24px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .problems-cta .btn-primary {
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* ── Pricing ── */
+        .pricing {
+            background: var(--white);
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        .price-card {
+            background: var(--cream);
+            border-radius: var(--radius);
+            padding: 36px 28px;
+            text-align: center;
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 2px solid transparent;
+        }
+
+        .price-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .price-card.popular {
+            border-color: var(--sage);
+            background: var(--white);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .price-badge {
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--sage);
+            color: var(--white);
+            padding: 6px 20px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .price-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            margin-bottom: 6px;
+            margin-top: 8px;
+        }
+
+        .price-sub {
+            font-size: 0.83rem;
+            color: var(--text-light);
+            margin-bottom: 20px;
+        }
+
+        .price-amount {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.6rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            line-height: 1;
+        }
+
+        .price-amount span {
+            font-size: 1rem;
+            font-weight: 400;
+            color: var(--text-light);
+        }
+
+        .price-per {
+            font-size: 0.82rem;
+            color: var(--text-light);
+            margin-bottom: 24px;
+        }
+
+        .price-features {
+            list-style: none;
+            text-align: left;
+            margin-bottom: 28px;
+        }
+
+        .price-features li {
+            padding: 8px 0;
+            font-size: 0.88rem;
+            color: var(--text-mid);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .price-features li::before {
+            content: '✓';
+            color: var(--sage);
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .price-card .btn-primary {
+            width: 100%;
+            justify-content: center;
+            padding: 14px 28px;
+        }
+
+        .price-card:not(.popular) .btn-primary {
+            background: transparent;
+            color: var(--sage-dark);
+            border: 2px solid var(--sage);
+            box-shadow: none;
+        }
+
+        .price-card:not(.popular) .btn-primary:hover {
+            background: var(--sage);
+            color: var(--white);
+        }
+
+        .price-old {
+            text-decoration: line-through;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-right: 4px;
+        }
+
+        .price-save {
+            display: inline-block;
+            background: rgba(224, 122, 95, 0.1);
+            color: var(--coral);
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 50px;
+            margin-top: 6px;
+        }
+
+        /* ── Reviews ── */
+        .reviews {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .reviews-bg {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(ellipse at 20% 50%, rgba(139, 168, 136, 0.08) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .reviews-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .review-big {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 48px;
+            box-shadow: var(--shadow-soft);
+            max-width: 800px;
+            margin: 0 auto 48px;
+            text-align: center;
+            position: relative;
+        }
+
+        .review-big::before {
+            content: '"';
+            font-family: 'Playfair Display', serif;
+            font-size: 8rem;
+            color: var(--sage-light);
+            opacity: 0.3;
+            position: absolute;
+            top: -10px;
+            left: 30px;
+            line-height: 1;
+        }
+
+        .review-big-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            font-style: italic;
+            color: var(--text-dark);
+            line-height: 1.5;
+            margin-bottom: 24px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .review-big-author {
+            font-size: 0.9rem;
+            color: var(--text-mid);
+        }
+
+        .review-big-author strong {
+            color: var(--text-dark);
+        }
+
+        .review-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .review-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 28px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .review-stars {
+            color: var(--warm);
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+            letter-spacing: 2px;
+        }
+
+        .review-text {
+            font-size: 0.9rem;
+            color: var(--text-mid);
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .review-author {
+            font-size: 0.82rem;
+            color: var(--text-light);
+        }
+
+        .review-author strong {
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        .reviews-nps {
+            text-align: center;
+            margin-top: 48px;
+        }
+
+        .nps-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: var(--sage-dark);
+        }
+
+        .nps-label {
+            font-size: 0.9rem;
+            color: var(--text-mid);
+        }
+
+        /* ── FAQ ── */
+        .faq {
+            background: var(--white);
+        }
+
+        .faq-list {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            border-bottom: 1px solid rgba(44, 62, 45, 0.06);
+        }
+
+        .faq-question {
+            width: 100%;
+            background: none;
+            border: none;
+            padding: 24px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            text-align: left;
+            font-family: 'Source Sans 3', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            transition: color 0.2s;
+        }
+
+        .faq-question:hover {
+            color: var(--sage-dark);
+        }
+
+        .faq-icon {
+            font-size: 1.5rem;
+            color: var(--sage);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            min-width: 24px;
+            text-align: center;
+        }
+
+        .faq-item.open .faq-icon {
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .faq-answer-inner {
+            padding: 0 0 24px;
+            font-size: 0.92rem;
+            color: var(--text-mid);
+            line-height: 1.7;
+        }
+
+        /* ── Final CTA ── */
+        .final-cta {
+            text-align: center;
+            padding: 100px 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .final-cta-bg {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(139, 168, 136, 0.08), rgba(232, 184, 125, 0.06));
+        }
+
+        .final-cta-content {
+            position: relative;
+            z-index: 2;
+            max-width: 640px;
+            margin: 0 auto;
+        }
+
+        .final-cta h2 {
+            font-size: clamp(1.8rem, 3vw, 2.6rem);
+            margin-bottom: 16px;
+            letter-spacing: -0.02em;
+        }
+
+        .final-cta h2 em {
+            color: var(--sage-dark);
+            font-style: italic;
+        }
+
+        .final-cta p {
+            font-size: 1.1rem;
+            color: var(--text-mid);
+            margin-bottom: 36px;
+            line-height: 1.7;
+        }
+
+        .final-cta .btn-primary {
+            font-size: 1.15rem;
+            padding: 18px 44px;
+        }
+
+        .final-guarantee {
+            margin-top: 20px;
+            font-size: 0.82rem;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        /* ── Footer ── */
+        .footer {
+            background: var(--text-dark);
+            color: rgba(255, 255, 255, 0.7);
+            padding: 60px 40px 40px;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+        }
+
+        .footer-brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 12px;
+        }
+
+        .footer-brand span {
+            color: var(--warm);
+        }
+
+        .footer-desc {
+            font-size: 0.85rem;
+            line-height: 1.6;
+            max-width: 300px;
+        }
+
+        .footer h4 {
+            font-family: 'Source Sans 3', sans-serif;
+            color: var(--white);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 16px;
+        }
+
+        .footer ul {
+            list-style: none;
+        }
+
+        .footer ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer ul a {
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+            font-size: 0.88rem;
+            transition: color 0.2s;
+        }
+
+        .footer ul a:hover {
+            color: var(--white);
+        }
+
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 40px auto 0;
+            padding-top: 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+        }
+
+        /* ── Scroll animations ── */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+
+        /* ── Responsive ── */
+        @media (max-width: 1024px) {
+            .hero-content { grid-template-columns: 1fr; gap: 48px; }
+            .hero-visual { max-width: 500px; }
+            .steps-grid { grid-template-columns: 1fr; gap: 48px; }
+            .steps-grid::before { display: none; }
+            .why-grid { grid-template-columns: repeat(2, 1fr); }
+            .spec-grid { grid-template-columns: repeat(2, 1fr); }
+            .problems-content { grid-template-columns: 1fr; }
+            .problems-cta { position: static; }
+            .pricing-grid { grid-template-columns: 1fr; max-width: 400px; }
+            .review-cards { grid-template-columns: 1fr; }
+            .footer-content { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 640px) {
+            section { padding: 64px 20px; }
+            .nav { padding: 14px 20px; }
+            .nav-links { display: none; }
+            .hero { padding: 100px 20px 60px; }
+            .hero-stats { flex-direction: column; gap: 16px; }
+            .hero-actions { flex-direction: column; }
+            .hero-actions .btn-primary, .hero-actions .btn-secondary { width: 100%; justify-content: center; }
+            .why-grid { grid-template-columns: 1fr; }
+            .spec-grid { grid-template-columns: 1fr; }
+            .review-big { padding: 32px 24px; }
+            .review-big-text { font-size: 1.2rem; }
+            .float-card { display: none; }
+            .footer-content { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="nav" id="nav">
+    <a href="#" class="nav-logo">Pet<span>Story</span></a>
+    <ul class="nav-links">
+        <li><a href="#how">Как это работает</a></li>
+        <li><a href="#specialists">Специалисты</a></li>
+        <li><a href="#pricing">Цены</a></li>
+        <li><a href="#reviews">Отзывы</a></li>
+        <li><a href="#faq">Вопросы</a></li>
+        <li><a href="#cta" class="nav-cta">Записаться</a></li>
+    </ul>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-blob"></div>
+    <div class="hero-paw">🐾</div>
+    <div class="hero-paw">🐾</div>
+    <div class="hero-paw">🐾</div>
+
+    <div class="hero-content">
+        <div class="hero-text">
+            <div class="hero-badge">
+                <span class="dot"></span>
+                Врачи онлайн прямо сейчас
+            </div>
+            <h1>Узнайте за 30 минут, <em>всё ли в&nbsp;порядке</em> с&nbsp;вашим питомцем</h1>
+            <p class="hero-sub">Профессиональная ветеринарная консультация онлайн. Опытные врачи оценят состояние питомца, объяснят, насколько это серьёзно, и дадут чёткий план действий.</p>
+
+            <div class="hero-actions">
+                <a href="#pricing" class="btn-primary">
+                    Записаться на консультацию
+                    <span>→</span>
+                </a>
+                <a href="#how" class="btn-secondary">
+                    Как это работает
+                </a>
+            </div>
+
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <div class="hero-stat-value">10 000+</div>
+                    <div class="hero-stat-label">консультаций за год</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-value">94,4%</div>
+                    <div class="hero-stat-label">довольных клиентов</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-value">30 мин</div>
+                    <div class="hero-stat-label">среднее время ответа</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="hero-card">
+                <div class="hero-card-header">
+                    <div class="hero-card-avatar">👩‍⚕️</div>
+                    <div>
+                        <div class="hero-card-doc">Доктор Анна</div>
+                        <div class="hero-card-spec">Ветеринар-терапевт, 9 лет опыта</div>
+                    </div>
+                    <div class="hero-card-online">
+                        <span class="dot"></span>
+                        Онлайн
+                    </div>
+                </div>
+
+                <div class="hero-chat">
+                    <div class="chat-msg chat-user">У моей собаки уже два дня зуд за ушами и она трясёт головой. Это серьёзно? 😟</div>
+                    <div class="chat-msg chat-doc">Здравствуйте! Не переживайте, давайте разберёмся. Пришлите, пожалуйста, фото ушек.</div>
+                    <div class="chat-msg chat-user">Вот, отправила фото 📷</div>
+                    <div class="chat-msg chat-doc">Спасибо! Похоже на отит. Это лечится. Сейчас подготовлю вам подробный план действий 📋</div>
+                </div>
+
+                <div class="hero-card-footer">
+                    <div class="hero-card-input">Напишите сообщение...</div>
+                    <button class="hero-card-send">↑</button>
+                </div>
+            </div>
+
+            <div class="float-card float-card-nps">
+                <div class="float-card-value">94,4%</div>
+                <div class="float-card-label">NPS рейтинг</div>
+            </div>
+
+            <div class="float-card float-card-time">
+                <div class="float-card-value">~15 мин</div>
+                <div class="float-card-label">ответ врача</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How it works -->
+<section class="how-it-works" id="how">
+    <div class="section-container">
+        <div class="section-header centered reveal">
+            <div class="section-label">Просто как 1-2-3</div>
+            <h2 class="section-title">Как проходит консультация</h2>
+            <p class="section-subtitle">Весь процесс занимает от 15 до 30 минут. Никуда не надо ехать — всё прямо в чате.</p>
+        </div>
+
+        <div class="steps-grid">
+            <div class="step reveal reveal-delay-1">
+                <div class="step-number">📝</div>
+                <div class="step-title">Опишите симптомы</div>
+                <p class="step-desc">Расскажите, что случилось — текстом, фото или видео. Врач увидит всё и задаст уточняющие вопросы.</p>
+                <div class="step-time">⏱ 3 минуты</div>
+            </div>
+            <div class="step reveal reveal-delay-2">
+                <div class="step-number">👩‍⚕️</div>
+                <div class="step-title">Получите оценку врача</div>
+                <p class="step-desc">Опытный ветеринар изучит информацию и скажет — серьёзно это или нет, и что делать дальше.</p>
+                <div class="step-time">⏱ 15-30 минут</div>
+            </div>
+            <div class="step reveal reveal-delay-3">
+                <div class="step-number">📋</div>
+                <div class="step-title">Получите план действий</div>
+                <p class="step-desc">Конкретные рекомендации: лекарства, дозировки, питание. Всё в удобном отчёте — не потеряется.</p>
+                <div class="step-time">📄 PDF-отчёт</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Why choose us -->
+<section class="why-choose" id="why">
+    <div class="section-container">
+        <div class="section-header centered reveal">
+            <div class="section-label">Почему PetStory</div>
+            <h2 class="section-title">Спокойствие для вас, забота о питомце</h2>
+            <p class="section-subtitle">Мы снимаем тревогу и неопределённость — быстро, профессионально, с заботой.</p>
+        </div>
+
+        <div class="why-grid">
+            <div class="why-card reveal reveal-delay-1">
+                <div class="why-icon">🕐</div>
+                <h3>Доступны 24/7</h3>
+                <p>Ночью, в выходные, в праздники — врач всегда на связи. Проблемы не ждут рабочего дня.</p>
+            </div>
+            <div class="why-card reveal reveal-delay-2">
+                <div class="why-icon">⚡</div>
+                <h3>Ответ за 30 минут</h3>
+                <p>Не нужно часами искать в интернете или ждать записи в клинику. Быстрая оценка ситуации.</p>
+            </div>
+            <div class="why-card reveal reveal-delay-3">
+                <div class="why-icon">👩‍⚕️</div>
+                <h3>Проверенные врачи</h3>
+                <p>Средний стаж 7+ лет. Терапевты, дерматологи, диетологи, зоопсихологи — все специализации.</p>
+            </div>
+            <div class="why-card reveal reveal-delay-1">
+                <div class="why-icon">📋</div>
+                <h3>Понятный отчёт</h3>
+                <p>После консультации получите PDF с диагнозом, рекомендациями и дозировками. Всё в одном месте.</p>
+            </div>
+            <div class="why-card reveal reveal-delay-2">
+                <div class="why-icon">🔒</div>
+                <h3>Экосистема MARS</h3>
+                <p>Часть PetStory от MARS — страховка, доставка корма, консультации. Всё для вашего питомца.</p>
+            </div>
+            <div class="why-card reveal reveal-delay-3">
+                <div class="why-icon">❤️</div>
+                <h3>41% возвращаются</h3>
+                <p>Каждый второй клиент приходит снова. Потому что доверяет. NPS 94,4% — одни из лучших на рынке.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Specialists -->
+<section class="specialists" id="specialists">
+    <div class="section-container">
+        <div class="section-header centered reveal">
+            <div class="section-label">Наши врачи</div>
+            <h2 class="section-title">Специалисты для любой проблемы</h2>
+            <p class="section-subtitle">Не только терапевты — у нас есть узкие специалисты для точной диагностики.</p>
+        </div>
+
+        <div class="spec-grid">
+            <div class="spec-card reveal reveal-delay-1">
+                <span class="spec-emoji">🩺</span>
+                <h3>Терапевт</h3>
+                <p>Общий осмотр, оценка симптомов, первая помощь, направление к узким специалистам</p>
+                <div class="spec-count">82% консультаций</div>
+            </div>
+            <div class="spec-card reveal reveal-delay-2">
+                <span class="spec-emoji">🔬</span>
+                <h3>Дерматолог</h3>
+                <p>Аллергии, зуд, проблемы с кожей и шерстью, грибковые и паразитарные заболевания</p>
+                <div class="spec-count">5% консультаций</div>
+            </div>
+            <div class="spec-card reveal reveal-delay-3">
+                <span class="spec-emoji">🥗</span>
+                <h3>Диетолог</h3>
+                <p>Подбор питания, лечебные диеты, проблемы с весом, пищевая аллергия, ожирение</p>
+                <div class="spec-count">8% консультаций</div>
+            </div>
+            <div class="spec-card reveal reveal-delay-4">
+                <span class="spec-emoji">🧠</span>
+                <h3>Зоопсихолог</h3>
+                <p>Агрессия, страхи, деструктивное поведение, адаптация, проблемы социализации</p>
+                <div class="spec-count">3% консультаций</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Problems we solve -->
+<section class="problems" id="problems">
+    <div class="section-container">
+        <div class="section-header reveal">
+            <div class="section-label">Частые обращения</div>
+            <h2 class="section-title">С чем к нам приходят</h2>
+            <p class="section-subtitle">Топ причин обращений за 2025 год — от срочных до профилактических.</p>
+        </div>
+
+        <div class="problems-content">
+            <div class="problem-list">
+                <div class="problem-item reveal reveal-delay-1">
+                    <div class="problem-icon">🪲</div>
+                    <div>
+                        <h4>Паразиты и инвазии</h4>
+                        <p>Клещи, блохи, гельминты — 962 обращения за год</p>
+                    </div>
+                </div>
+                <div class="problem-item reveal reveal-delay-2">
+                    <div class="problem-icon">🔴</div>
+                    <div>
+                        <h4>Аллергии и проблемы с кожей</h4>
+                        <p>Зуд, покраснения, выпадение шерсти — 626 обращений</p>
+                    </div>
+                </div>
+                <div class="problem-item reveal reveal-delay-3">
+                    <div class="problem-icon">🦠</div>
+                    <div>
+                        <h4>Инфекции</h4>
+                        <p>Вирусные и бактериальные заболевания — 592 обращения</p>
+                    </div>
+                </div>
+                <div class="problem-item reveal reveal-delay-1">
+                    <div class="problem-icon">🤢</div>
+                    <div>
+                        <h4>Проблемы с ЖКТ</h4>
+                        <p>Рвота, понос, отказ от еды — 318 обращений</p>
+                    </div>
+                </div>
+                <div class="problem-item reveal reveal-delay-2">
+                    <div class="problem-icon">🐕</div>
+                    <div>
+                        <h4>Поведенческие проблемы</h4>
+                        <p>Агрессия, страхи, тревожность — обратитесь к зоопсихологу</p>
+                    </div>
+                </div>
+                <div class="problem-item reveal reveal-delay-3">
+                    <div class="problem-icon">🥗</div>
+                    <div>
+                        <h4>Вопросы питания</h4>
+                        <p>Подбор корма, диета, ожирение — консультация диетолога</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="problems-cta reveal">
+                <h3>Заметили что-то необычное?</h3>
+                <p>Не гуглите симптомы — спросите врача. Он оценит ситуацию и скажет, нужно ли волноваться. Большинство проблем решаются быстро, когда вовремя обратиться.</p>
+                <a href="#pricing" class="btn-primary">
+                    Спросить врача сейчас
+                    <span>→</span>
+                </a>
+                <div class="final-guarantee" style="margin-top: 16px;">
+                    🛡️ Гарантия — если не поможем, вернём деньги
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Pricing -->
+<section class="pricing" id="pricing">
+    <div class="section-container">
+        <div class="section-header centered reveal">
+            <div class="section-label">Тарифы</div>
+            <h2 class="section-title">Простые и понятные цены</h2>
+            <p class="section-subtitle">Одна консультация или пакет с выгодой — выберите подходящий вариант.</p>
+        </div>
+
+        <div class="pricing-grid">
+            <div class="price-card reveal reveal-delay-1">
+                <div class="price-name">Разовая</div>
+                <div class="price-sub">Одна консультация</div>
+                <div class="price-amount">499 <span>₽</span></div>
+                <div class="price-per">за консультацию</div>
+                <ul class="price-features">
+                    <li>Чат с ветеринаром</li>
+                    <li>Фото и видео в чате</li>
+                    <li>PDF-отчёт с рекомендациями</li>
+                    <li>Любой специалист</li>
+                </ul>
+                <a href="#" class="btn-primary">Выбрать</a>
+            </div>
+
+            <div class="price-card popular reveal reveal-delay-2">
+                <div class="price-badge">Выгодно</div>
+                <div class="price-name">Пакет 3</div>
+                <div class="price-sub">Три консультации</div>
+                <div>
+                    <span class="price-old">1 497 ₽</span>
+                    <div class="price-amount">1 199 <span>₽</span></div>
+                </div>
+                <div class="price-per">400 ₽ за консультацию</div>
+                <div class="price-save">Экономия 20%</div>
+                <ul class="price-features">
+                    <li>Всё из разовой</li>
+                    <li>3 консультации на 6 месяцев</li>
+                    <li>Можно разных специалистов</li>
+                    <li>Приоритетная запись</li>
+                </ul>
+                <a href="#" class="btn-primary">Выбрать</a>
+            </div>
+
+            <div class="price-card reveal reveal-delay-3">
+                <div class="price-name">Пакет 5</div>
+                <div class="price-sub">Пять консультаций</div>
+                <div>
+                    <span class="price-old">2 495 ₽</span>
+                    <div class="price-amount">1 799 <span>₽</span></div>
+                </div>
+                <div class="price-per">360 ₽ за консультацию</div>
+                <div class="price-save">Экономия 28%</div>
+                <ul class="price-features">
+                    <li>Всё из разовой</li>
+                    <li>5 консультаций на 12 месяцев</li>
+                    <li>Можно разных специалистов</li>
+                    <li>Приоритетная запись</li>
+                    <li>Персональный менеджер</li>
+                </ul>
+                <a href="#" class="btn-primary">Выбрать</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Reviews -->
+<section class="reviews" id="reviews">
+    <div class="reviews-bg"></div>
+    <div class="section-container reviews-content">
+        <div class="section-header centered reveal">
+            <div class="section-label">Отзывы</div>
+            <h2 class="section-title">Что говорят наши клиенты</h2>
+        </div>
+
+        <div class="review-big reveal">
+            <p class="review-big-text">Для тревожных людей как я — сразу быстро. Я не могу ждать, мне нужно сразу узнать, что происходит. Врач успокоила и дала чёткий план. Теперь записываюсь только к ней.</p>
+            <div class="review-big-author"><strong>Алла</strong> — владелица кота, NPS 10/10</div>
+        </div>
+
+        <div class="review-cards">
+            <div class="review-card reveal reveal-delay-1">
+                <div class="review-stars">★★★★★</div>
+                <p class="review-text">Собака начала хромать вечером. В клинику ехать далеко, а тут за 20 минут врач объяснил, что это не страшно и что делать. Утром уже всё прошло!</p>
+                <div class="review-author"><strong>Мария</strong> — французский бульдог, 4 года</div>
+            </div>
+            <div class="review-card reveal reveal-delay-2">
+                <div class="review-stars">★★★★★</div>
+                <p class="review-text">У нас три кота и собака. Раньше каждый чих — поездка в клинику. Теперь сначала спрашиваю здесь. Половина вопросов решается онлайн. Экономия времени огромная.</p>
+                <div class="review-author"><strong>Самара</strong> — владелица 4 питомцев</div>
+            </div>
+            <div class="review-card reveal reveal-delay-3">
+                <div class="review-stars">★★★★★</div>
+                <p class="review-text">Отчёт очень понятен. Там прямо написано: какое лекарство, какая доза, сколько дней. Не нужно потом гуглить и переспрашивать. Всё чётко.</p>
+                <div class="review-author"><strong>Ангелина</strong> — владелица собаки</div>
+            </div>
+        </div>
+
+        <div class="reviews-nps reveal">
+            <div class="nps-value">94,4%</div>
+            <div class="nps-label">клиентов оценивают сервис на 5 из 5</div>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+    <div class="section-container">
+        <div class="section-header centered reveal">
+            <div class="section-label">Вопросы и ответы</div>
+            <h2 class="section-title">Частые вопросы</h2>
+        </div>
+
+        <div class="faq-list">
+            <div class="faq-item reveal">
+                <button class="faq-question">
+                    Как быстро ответит врач?
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner">Среднее время ответа — 15-30 минут. В часы пик может быть чуть дольше, но мы всегда стараемся подключить врача как можно быстрее. Вы увидите статус «Врач печатает» в чате.</div>
+                </div>
+            </div>
+            <div class="faq-item reveal">
+                <button class="faq-question">
+                    Можно ли отправить фото и видео?
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner">Да, вы можете прикрепить фото и видео прямо в чат. Это очень помогает врачу — часто по фото можно сразу определить проблему. Поддерживаются все основные форматы.</div>
+                </div>
+            </div>
+            <div class="faq-item reveal">
+                <button class="faq-question">
+                    Это заменяет визит в клинику?
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner">Онлайн-консультация помогает оценить серьёзность проблемы и понять, нужно ли ехать в клинику. В 60-70% случаев проблему можно решить дистанционно. Если нужен личный визит, врач так и скажет.</div>
+                </div>
+            </div>
+            <div class="faq-item reveal">
+                <button class="faq-question">
+                    Какие специалисты доступны?
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner">У нас работают терапевты, дерматологи, диетологи, зоопсихологи, офтальмологи, хирурги и эндокринологи. Терапевт может направить вас к нужному узкому специалисту.</div>
+                </div>
+            </div>
+            <div class="faq-item reveal">
+                <button class="faq-question">
+                    Можно ли записаться к тому же врачу повторно?
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner">Да! 41% наших клиентов возвращаются именно к своему врачу. При записи вы можете выбрать доктора, с которым уже консультировались — он увидит всю историю обращений.</div>
+                </div>
+            </div>
+            <div class="faq-item reveal">
+                <button class="faq-question">
+                    А если консультация не поможет?
+                    <span class="faq-icon">+</span>
+                </button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner">Если по итогам консультации вы остались неудовлетворены качеством, мы вернём деньги. Для нас важно, чтобы вы получили реальную пользу, а не формальный ответ.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Final CTA -->
+<section class="final-cta" id="cta">
+    <div class="final-cta-bg"></div>
+    <div class="final-cta-content reveal">
+        <h2>Заметили что-то <em>необычное?</em></h2>
+        <p>Не ждите — спросите врача прямо сейчас. Большинство проблем решаются быстро, когда обращаешься вовремя.</p>
+        <a href="#pricing" class="btn-primary">
+            Записаться на консультацию
+            <span>→</span>
+        </a>
+        <div class="final-guarantee">🛡️ Гарантия возврата денег, если не поможем</div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="footer-content">
+        <div>
+            <div class="footer-brand">Pet<span>Story</span></div>
+            <p class="footer-desc">Экосистема для заботливых владельцев домашних животных. Онлайн-консультации, страховка, доставка корма — всё в одном месте.</p>
+        </div>
+        <div>
+            <h4>Сервисы</h4>
+            <ul>
+                <li><a href="#">Ветеринар онлайн</a></li>
+                <li><a href="#">Страховка питомца</a></li>
+                <li><a href="#">Проверка симптомов</a></li>
+                <li><a href="#">Доставка корма</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4>Компания</h4>
+            <ul>
+                <li><a href="#">О нас</a></li>
+                <li><a href="#">Наши врачи</a></li>
+                <li><a href="#">Блог</a></li>
+                <li><a href="#">Контакты</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4>Помощь</h4>
+            <ul>
+                <li><a href="#">Как это работает</a></li>
+                <li><a href="#">Частые вопросы</a></li>
+                <li><a href="#">Политика возврата</a></li>
+                <li><a href="#">Поддержка</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>&copy; 2026 PetStory. Часть экосистемы MARS.</span>
+        <span>Политика конфиденциальности</span>
+    </div>
+</footer>
+
+<script>
+    // Nav scroll effect
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+        nav.classList.toggle('scrolled', window.scrollY > 40);
+    });
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+    reveals.forEach(el => observer.observe(el));
+
+    // FAQ accordion
+    document.querySelectorAll('.faq-question').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const item = btn.parentElement;
+            const answer = item.querySelector('.faq-answer');
+            const isOpen = item.classList.contains('open');
+
+            // Close all
+            document.querySelectorAll('.faq-item').forEach(i => {
+                i.classList.remove('open');
+                i.querySelector('.faq-answer').style.maxHeight = null;
+            });
+
+            // Open clicked
+            if (!isOpen) {
+                item.classList.add('open');
+                answer.style.maxHeight = answer.scrollHeight + 'px';
+            }
+        });
+    });
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+        a.addEventListener('click', e => {
+            e.preventDefault();
+            const target = document.querySelector(a.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
